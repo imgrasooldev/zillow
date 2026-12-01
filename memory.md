@@ -31,7 +31,14 @@ Last updated: 2026-12-02
   (`%APPDATA%\Python\Python314\Scripts\uv.exe`).
 - Documents (PDF): `D:\digital_karobar_pos\property-global-app\docs\` aur `docs\source\` (HTML
   source). Abhi: `Basera-Portals-and-Apps.pdf`. Repo public hai, is liye yeh push nahi hote.
-- Agla kaam: authentication module (login, OTP, roles), phir agents / agencies aur leads.
+- **Authentication (2026-12-02, main par):** `users` + `authentication` modules. Email +
+  password (Argon2id), phone OTP (6 digit, 5 min, 5 tries, hash mein), JWT access 15 min,
+  refresh token rotation + reuse detection (poori family revoke), logout, `/auth/me`. Roles:
+  buyer / owner / agent / admin (admin sign-up par nahi). Listings: banane ke liye owner / agent /
+  admin; approve / reject sirf admin; baqi status sirf poster. Rate limit abhi in-memory
+  (Redis baad mein). SMS abhi `LogSmsSender` (asal provider baqi). Migration 0002. 45 tests.
+- Agla kaam: Redis rate limiter + asal SMS provider, web par login / register pages (httpOnly
+  cookie), phir agents / agencies aur leads.
 
 ---
 
