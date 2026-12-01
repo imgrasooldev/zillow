@@ -37,8 +37,23 @@ Last updated: 2026-12-02
   buyer / owner / agent / admin (admin sign-up par nahi). Listings: banane ke liye owner / agent /
   admin; approve / reject sirf admin; baqi status sirf poster. Rate limit abhi in-memory
   (Redis baad mein). SMS abhi `LogSmsSender` (asal provider baqi). Migration 0002. 45 tests.
-- Agla kaam: Redis rate limiter + asal SMS provider, web par login / register pages (httpOnly
-  cookie), phir agents / agencies aur leads.
+- **Web UI qaida (owner, 2026-12-02): "ditto UI"** — web ki har screen design branch ke
+  prototype jaisi hu-ba-hu banani hai. Bunyaad **Cobalt Market** (`3-cobalt-market.html`).
+  Prototype ka CSS `apps/web/src/styles/prototype.css` mein usi class naam ke saath port hai
+  (`.btn`, `.seg`, `.x-auth`, `.u7/.h7/.c7`, `.ft`...); naya page banate waqt pehle
+  `git show origin/design:core/<file>` se asal markup dekh kar copy karna.
+- **Web auth (2026-12-02):** `(auth)` route group (header/footer nahi, prototype jaisa poori
+  screen): `/login` (Email / Mobile tabs, social buttons "coming soon", Keep me signed in = asal),
+  `/verify` (6 dabbe, resend 30s; phone httpOnly cookie `basera_otp` mein, URL mein nahi),
+  `/register` (role tiles), `/forgot` (email reset abhi nahi, mobile code ka raasta). Tokens
+  httpOnly cookies (`basera_at`, `basera_rt`); `src/proxy.ts` refresh + `/account` guard. `(site)`
+  group par Cobalt header/footer; ban'ne wale sections `[...section]` "Coming soon" page.
+  Next 16 notes: cookies Suspense ke andar; PPR mein bina-JS form POST khaali page deta hai, is
+  liye auth buttons hydration tak disabled (`useHydrated`). Chhupe browser pane mein rAF band
+  hota hai, Suspense wala hissa hydrate nahi hota — UI test owner ke Chrome mein karna.
+- Baqi: header ka mulk abhi hamesha UAE; account page aur home abhi ditto nahi; agent licence
+  aur newsletter fields (backend mein nahi). Agla kaam: home + search ditto, Redis rate limiter,
+  SMS provider, pehla admin banane ki command, agents / agencies aur leads.
 
 ---
 
