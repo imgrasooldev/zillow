@@ -113,7 +113,7 @@ function HeaderRow({ country }: { country: CountryCode }) {
         <HeaderAccount />
       </Suspense>
       <Link className="cta" href="/sell">
-        Place Your Ad
+        Place <span className="ctx">Your </span>Ad
       </Link>
     </div>
   );

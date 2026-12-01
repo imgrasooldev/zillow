@@ -34,7 +34,13 @@ export function AuthShell({
         <Skyline country={country} className="sky" />
       </div>
       <div className="x-pane">
-        <div>{children}</div>
+        <div>
+          <Link className="x-mlogo" href="/">
+            basera
+            <i />
+          </Link>
+          {children}
+        </div>
       </div>
     </div>
   );

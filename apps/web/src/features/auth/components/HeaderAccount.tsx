@@ -5,7 +5,7 @@ import { getCurrentUser } from "../server/session";
 export function SignInLink() {
   return (
     <Link className="lg" href="/login">
-      Log in or sign up
+      Log in<span className="lgx"> or sign up</span>
     </Link>
   );
 }
