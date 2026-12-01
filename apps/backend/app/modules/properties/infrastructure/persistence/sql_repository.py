@@ -12,8 +12,12 @@ from app.modules.properties.domain.entities.listing import (
     PropertyType,
     Purpose,
 )
-from app.modules.properties.domain.repositories.listing_repository import ListingFilters
+from app.modules.properties.domain.repositories.listing_repository import (
+    ListingFilters,
+    ListingSort,
+)
 from app.modules.properties.domain.value_objects.area import Area, AreaUnit
+from app.modules.properties.infrastructure.persistence.memory_repository import to_cursor
 from app.modules.properties.infrastructure.persistence.models import ListingModel
 from app.shared.pagination.cursor import Cursor, Page
 from app.shared.value_objects.money import Currency, Money
@@ -106,14 +110,24 @@ class SqlListingRepository:
         self, filters: ListingFilters, cursor: Cursor | None, limit: int
     ) -> Page[Listing]:
         query = apply_filters(select(ListingModel), filters)
-        if cursor:
-            query = query.where(
-                tuple_(ListingModel.created_at, ListingModel.id)
-                < tuple_(cursor.created_at, cursor.id)
-            )
-        query = query.order_by(ListingModel.created_at.desc(), ListingModel.id.desc())
+        key = tuple_(ListingModel.price_amount, ListingModel.id)
+        if filters.sort is ListingSort.PriceLow:
+            if cursor and cursor.price is not None:
+                query = query.where(key > tuple_(cursor.price, cursor.id))
+            query = query.order_by(ListingModel.price_amount.asc(), ListingModel.id.asc())
+        elif filters.sort is ListingSort.PriceHigh:
+            if cursor and cursor.price is not None:
+                query = query.where(key < tuple_(cursor.price, cursor.id))
+            query = query.order_by(ListingModel.price_amount.desc(), ListingModel.id.desc())
+        else:
+            if cursor:
+                query = query.where(
+                    tuple_(ListingModel.created_at, ListingModel.id)
+                    < tuple_(cursor.created_at, cursor.id)
+                )
+            query = query.order_by(ListingModel.created_at.desc(), ListingModel.id.desc())
         rows = list((await self.session.scalars(query.limit(limit + 1))).all())
         items = [to_entity(r) for r in rows[:limit]]
         more = len(rows) > limit
-        next_cursor = Cursor(items[-1].created_at, items[-1].id).encode() if more else None
+        next_cursor = to_cursor(items[-1], filters.sort) if more else None
         return Page(items, next_cursor)

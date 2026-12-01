@@ -65,8 +65,18 @@ export function EmailLoginForm({ next }: { next: string }) {
 }
 
 /** Prototype login form, mobile mode: sends a code and moves to /verify. */
-export function PhoneLoginForm({ next, placeholder }: { next: string; placeholder: string }) {
-  const [state, action, pending] = useActionState(sendOtpAction, empty, "/login?with=phone");
+export function PhoneLoginForm({
+  next,
+  placeholder,
+}: {
+  next: string;
+  placeholder: string;
+}) {
+  const [state, action, pending] = useActionState(
+    sendOtpAction,
+    empty,
+    "/login?with=phone",
+  );
   const ready = useHydrated();
   return (
     <form className="x-form" action={action} noValidate>

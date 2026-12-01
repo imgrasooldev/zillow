@@ -3,7 +3,10 @@
 import uuid
 
 from app.modules.properties.domain.entities.listing import Listing
-from app.modules.properties.domain.repositories.listing_repository import ListingFilters
+from app.modules.properties.domain.repositories.listing_repository import (
+    ListingFilters,
+    ListingSort,
+)
 from app.shared.pagination.cursor import Cursor, Page
 
 
@@ -39,13 +42,23 @@ class InMemoryListingRepository:
     async def search(
         self, filters: ListingFilters, cursor: Cursor | None, limit: int
     ) -> Page[Listing]:
-        rows = sorted(
-            (x for x in self._items.values() if matches(x, filters)),
-            key=lambda x: (x.created_at, x.id),
-            reverse=True,
-        )
-        if cursor:
-            rows = [x for x in rows if (x.created_at, x.id) < (cursor.created_at, cursor.id)]
+        rows = [x for x in self._items.values() if matches(x, filters)]
+        if filters.sort is ListingSort.Newest:
+            rows.sort(key=lambda x: (x.created_at, x.id), reverse=True)
+            if cursor:
+                rows = [x for x in rows if (x.created_at, x.id) < (cursor.created_at, cursor.id)]
+        else:
+            high = filters.sort is ListingSort.PriceHigh
+            rows.sort(key=lambda x: (x.price.amount, x.id), reverse=high)
+            if cursor and cursor.price is not None:
+                mark = (cursor.price, cursor.id)
+                rows = [x for x in rows if ((x.price.amount, x.id) < mark) == high]
+                rows = [x for x in rows if (x.price.amount, x.id) != mark]
         page, more = rows[:limit], len(rows) > limit
-        next_cursor = Cursor(page[-1].created_at, page[-1].id).encode() if more and page else None
+        next_cursor = to_cursor(page[-1], filters.sort) if more and page else None
         return Page(page, next_cursor)
+
+
+def to_cursor(last: Listing, sort: ListingSort) -> str:
+    price = None if sort is ListingSort.Newest else last.price.amount
+    return Cursor(last.created_at, last.id, price).encode()

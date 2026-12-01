@@ -2,7 +2,8 @@
 
 export type CountryCode = "ae" | "sa" | "pk" | "us";
 export type Purpose = "sale" | "rent";
-export type PropertyType = "apartment" | "villa" | "house" | "plot" | "commercial";
+export type PropertyType =
+  "apartment" | "villa" | "house" | "plot" | "commercial";
 export type AreaUnit = "sqft" | "sqm" | "marla" | "kanal";
 
 export interface Listing {
@@ -15,7 +16,13 @@ export interface Listing {
   status: string;
   title: string;
   price: { amount: string; currency: string };
-  size: { value: string; unit: AreaUnit; sqft: string; sqm: string; marla: string };
+  size: {
+    value: string;
+    unit: AreaUnit;
+    sqft: string;
+    sqm: string;
+    marla: string;
+  };
   bedrooms: number;
   bathrooms: number;
   latitude: number | null;
@@ -29,17 +36,25 @@ export interface ListingPage {
   next_cursor: string | null;
 }
 
+export type ListingSort = "newest" | "price_asc" | "price_desc";
+
 export interface ListingSearch {
   country: CountryCode;
   purpose?: Purpose;
   type?: PropertyType;
+  city?: string;
   q?: string;
+  min_bedrooms?: number;
+  max_price?: number;
+  sort?: ListingSort;
   cursor?: string;
+  limit?: number;
 }
 
-export const COUNTRIES: Record<CountryCode, { name: string; unit: AreaUnit }> = {
-  ae: { name: "UAE", unit: "sqft" },
-  sa: { name: "Saudi Arabia", unit: "sqm" },
-  pk: { name: "Pakistan", unit: "marla" },
-  us: { name: "USA", unit: "sqft" },
-};
+export const COUNTRIES: Record<CountryCode, { name: string; unit: AreaUnit }> =
+  {
+    ae: { name: "UAE", unit: "sqft" },
+    sa: { name: "Saudi Arabia", unit: "sqm" },
+    pk: { name: "Pakistan", unit: "marla" },
+    us: { name: "USA", unit: "sqft" },
+  };

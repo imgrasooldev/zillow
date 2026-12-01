@@ -3,7 +3,9 @@
   margin: 32px auto;
   padding: 28px;
   border-radius: 16px;
-  box-shadow: 0 0 0 1px var(--line), 0 20px 40px -30px rgb(11 27 77 / 0.4);
+  box-shadow:
+    0 0 0 1px var(--line),
+    0 20px 40px -30px rgb(11 27 77 / 0.4);
 }
 .head {
   display: flex;

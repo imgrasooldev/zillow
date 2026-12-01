@@ -12,9 +12,19 @@ const base = {
 };
 
 export function accessCookie(token: string, expiresIn: number) {
-  return { name: ACCESS_COOKIE, value: token, ...base, maxAge: Math.max(30, expiresIn - 30) };
+  return {
+    name: ACCESS_COOKIE,
+    value: token,
+    ...base,
+    maxAge: Math.max(30, expiresIn - 30),
+  };
 }
 
 export function refreshCookie(token: string) {
-  return { name: REFRESH_COOKIE, value: token, ...base, maxAge: REFRESH_MAX_AGE };
+  return {
+    name: REFRESH_COOKIE,
+    value: token,
+    ...base,
+    maxAge: REFRESH_MAX_AGE,
+  };
 }

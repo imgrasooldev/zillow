@@ -14,7 +14,8 @@ export default function ForgotPage() {
       </Link>
       <h1 style={{ marginTop: 14 }}>Reset your password</h1>
       <p className="m">
-        Enter the email or mobile number on your account. We will send you a 6-digit code.
+        Enter the email or mobile number on your account. We will send you a
+        6-digit code.
       </p>
       <ForgotForm />
     </AuthShell>

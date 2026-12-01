@@ -1,30 +1,75 @@
 import Link from "next/link";
 
-import type { Listing } from "../types/listing";
-import { formatPrice, formatSize } from "../utils/format";
-import styles from "./ListingCard.module.css";
+import { Icon } from "@/components/ui/Icon";
 
-export function ListingCard({ listing }: { listing: Listing }) {
+import type { Listing } from "../types/listing";
+import { formatPerUnit, formatPrice, formatSize } from "../utils/format";
+import { ListingArt } from "./ListingArt";
+
+/** Prototype listing card (`card()` in core/ui.js plus the Cobalt "Compare" tag). */
+export function ListingCard({
+  listing,
+  uid,
+  footRight,
+}: {
+  listing: Listing;
+  uid: string;
+  footRight?: string;
+}) {
+  const perUnit = formatPerUnit(listing);
   return (
-    <Link href={`/listings/${listing.id}`} className={styles.card}>
-      <div className={styles.image} aria-hidden="true">
-        <span className={styles.badge}>{listing.purpose === "rent" ? "For rent" : "For sale"}</span>
-      </div>
-      <div className={styles.body}>
-        <p className={styles.price}>{formatPrice(listing)}</p>
-        <h3 className={styles.title}>{listing.title}</h3>
-        <p className={styles.place}>
-          {listing.area_name}, {listing.city}
-        </p>
-        <p className={styles.specs}>
-          {listing.property_type !== "plot" && (
-            <>
-              <span>{listing.bedrooms} beds</span>
-              <span>{listing.bathrooms} baths</span>
-            </>
-          )}
-          <span>{formatSize(listing)}</span>
-        </p>
+    <Link className="cardlink" href={`/listings/${listing.id}`}>
+      <div className="card">
+        <div className="im">
+          <ListingArt listing={listing} uid={uid} />
+          <div className="bdgs" />
+          <span className="hrt" title="Saving homes is coming soon">
+            <Icon name="heart" />
+          </span>
+          <span className="cmp7" title="Compare is coming soon">
+            ⇄ Compare
+          </span>
+        </div>
+        <div className="bd">
+          <div className="pr">
+            <b>{formatPrice(listing)}</b>
+            {perUnit && <span>{perUnit}</span>}
+          </div>
+          <div className="ti">{listing.title}</div>
+          <div className="ar">
+            <Icon name="pin" />
+            {listing.area_name}, {listing.city}
+          </div>
+          <div className="sp">
+            {listing.property_type === "plot" ? (
+              <span>
+                <Icon name="area" />
+                {formatSize(listing)}
+              </span>
+            ) : (
+              <>
+                <span>
+                  <Icon name="bed" />
+                  {listing.bedrooms}
+                </span>
+                <span>
+                  <Icon name="bath" />
+                  {listing.bathrooms}
+                </span>
+                <span>
+                  <Icon name="area" />
+                  {formatSize(listing)}
+                </span>
+              </>
+            )}
+          </div>
+          <div className="cf">
+            <span className="ag">
+              {listing.purpose === "rent" ? "For rent" : "For sale"}
+            </span>
+            <span>{footRight ?? ""}</span>
+          </div>
+        </div>
       </div>
     </Link>
   );

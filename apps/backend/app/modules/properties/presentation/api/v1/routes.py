@@ -14,7 +14,10 @@ from app.modules.properties.application.commands.listing_commands import (
 )
 from app.modules.properties.application.queries.listing_queries import GetListing, SearchListings
 from app.modules.properties.domain.entities.listing import CountryCode, PropertyType, Purpose
-from app.modules.properties.domain.repositories.listing_repository import ListingFilters
+from app.modules.properties.domain.repositories.listing_repository import (
+    ListingFilters,
+    ListingSort,
+)
 from app.modules.properties.presentation.api.v1.schemas import (
     ChangeStatusRequest,
     CreateListingRequest,
@@ -38,6 +41,7 @@ async def search_listings(
     min_bedrooms: Annotated[int | None, Query(ge=0, le=50)] = None,
     max_price: Annotated[Decimal | None, Query(gt=0)] = None,
     q: Annotated[str | None, Query(min_length=2, max_length=80)] = None,
+    sort: ListingSort = ListingSort.Newest,
     cursor: Annotated[str | None, Query(max_length=200)] = None,
     limit: Annotated[int, Query(ge=1, le=200)] = 20,
 ) -> ListingPageResponse:
@@ -49,6 +53,7 @@ async def search_listings(
         min_bedrooms=min_bedrooms,
         max_price=max_price,
         text=q,
+        sort=sort,
     )
     page = await SearchListings(repository, settings.max_page_size)(filters, cursor, limit)
     return ListingPageResponse(

@@ -2,21 +2,18 @@ import Link from "next/link";
 
 import { getCurrentUser } from "../server/session";
 
-/** Header sign-in area (prototype: "Log in" / "Sign up", or the user's initials). Inside <Suspense>. */
+export function SignInLink() {
+  return (
+    <Link className="lg" href="/login">
+      Log in or sign up
+    </Link>
+  );
+}
+
+/** Header sign-in area (Souk Red: "Log in or sign up", or the user's initials). Inside <Suspense>. */
 export async function HeaderAccount() {
   const user = await getCurrentUser();
-  if (!user) {
-    return (
-      <>
-        <Link className="lg7" href="/login">
-          Log in
-        </Link>
-        <Link className="lg7 b" href="/register">
-          Sign up
-        </Link>
-      </>
-    );
-  }
+  if (!user) return <SignInLink />;
   const initials = user.full_name
     .split(" ")
     .map((p) => p[0])
@@ -24,7 +21,11 @@ export async function HeaderAccount() {
     .slice(0, 2)
     .toUpperCase();
   return (
-    <Link className="ume" href="/account" aria-label={`My account (${user.full_name})`}>
+    <Link
+      className="ume"
+      href="/account"
+      aria-label={`My account (${user.full_name})`}
+    >
       <i>{initials}</i>
       {user.full_name.split(" ")[0]}
     </Link>

@@ -6,11 +6,19 @@ import type { Problem } from "@/lib/api-client";
 
 import type { FormState } from "../types";
 import { authApi } from "./backend";
-import { endSession, getPendingOtp, setPendingOtp, startSession } from "./session";
+import {
+  endSession,
+  getPendingOtp,
+  setPendingOtp,
+  startSession,
+} from "./session";
 
 const ROLES = new Set(["buyer", "owner", "agent"]);
 
-type ApiProblem = Problem & { field?: string; errors?: { field: string; message: string }[] };
+type ApiProblem = Problem & {
+  field?: string;
+  errors?: { field: string; message: string }[];
+};
 
 function text(form: FormData, name: string): string {
   const value = form.get(name);
@@ -22,14 +30,24 @@ function safeNext(value: string): string {
   return value.startsWith("/") && !value.startsWith("//") ? value : "/account";
 }
 
-function fromProblem(problem: ApiProblem, values: Record<string, string>): FormState {
+function fromProblem(
+  problem: ApiProblem,
+  values: Record<string, string>,
+): FormState {
   const fields: Record<string, string> = {};
   if (problem.field) fields[problem.field] = problem.detail;
   for (const e of problem.errors ?? []) fields[e.field] = e.message;
-  return { error: Object.keys(fields).length ? undefined : problem.detail, fields, values };
+  return {
+    error: Object.keys(fields).length ? undefined : problem.detail,
+    fields,
+    values,
+  };
 }
 
-export async function loginAction(_: FormState, form: FormData): Promise<FormState> {
+export async function loginAction(
+  _: FormState,
+  form: FormData,
+): Promise<FormState> {
   const email = text(form, "email");
   const password = form.get("password");
   if (!email || typeof password !== "string" || !password) {
@@ -41,7 +59,10 @@ export async function loginAction(_: FormState, form: FormData): Promise<FormSta
   redirect(safeNext(text(form, "next")));
 }
 
-export async function sendOtpAction(_: FormState, form: FormData): Promise<FormState> {
+export async function sendOtpAction(
+  _: FormState,
+  form: FormData,
+): Promise<FormState> {
   const phone = text(form, "phone");
   if (!phone) return { fields: { phone: "Enter your mobile number." } };
   const sent = await authApi.requestOtp(phone);
@@ -55,7 +76,10 @@ export async function sendOtpAction(_: FormState, form: FormData): Promise<FormS
   redirect("/verify");
 }
 
-export async function verifyOtpAction(_: FormState, form: FormData): Promise<FormState> {
+export async function verifyOtpAction(
+  _: FormState,
+  form: FormData,
+): Promise<FormState> {
   const pending = await getPendingOtp();
   if (!pending) redirect("/login?with=phone");
   const code = text(form, "code").replace(/\D/g, "");
@@ -79,12 +103,16 @@ export async function resendOtpAction(previous: FormState): Promise<FormState> {
   const pending = await getPendingOtp();
   if (!pending) redirect("/login?with=phone");
   const sent = await authApi.requestOtp(pending.phone);
-  if (!sent.ok) return { ...previous, notice: undefined, error: sent.problem.detail };
+  if (!sent.ok)
+    return { ...previous, notice: undefined, error: sent.problem.detail };
   await setPendingOtp({ ...pending, devCode: sent.data.dev_code });
   return { notice: "We sent a new code." };
 }
 
-export async function registerAction(_: FormState, form: FormData): Promise<FormState> {
+export async function registerAction(
+  _: FormState,
+  form: FormData,
+): Promise<FormState> {
   const values = {
     full_name: text(form, "full_name"),
     email: text(form, "email"),
@@ -96,7 +124,10 @@ export async function registerAction(_: FormState, form: FormData): Promise<Form
     return { fields: { password: "Use at least 8 characters." }, values };
   }
   if (form.get("terms") !== "on") {
-    return { error: "Please accept the Terms and Privacy policy to continue.", values };
+    return {
+      error: "Please accept the Terms and Privacy policy to continue.",
+      values,
+    };
   }
   const result = await authApi.register({
     full_name: values.full_name,
@@ -111,13 +142,21 @@ export async function registerAction(_: FormState, form: FormData): Promise<Form
 }
 
 /** Email password reset is not built yet; offer sign-in with a mobile code instead. */
-export async function forgotAction(_: FormState, form: FormData): Promise<FormState> {
+export async function forgotAction(
+  _: FormState,
+  form: FormData,
+): Promise<FormState> {
   const id = text(form, "id");
   if (!id) return { fields: { id: "Enter your email or mobile number." } };
   if (/^[+\d][\d\s\-()]{7,}$/.test(id)) {
     const sent = await authApi.requestOtp(id);
     if (!sent.ok) return fromProblem(sent.problem, { id });
-    await setPendingOtp({ phone: id, next: "/account", remember: true, devCode: sent.data.dev_code });
+    await setPendingOtp({
+      phone: id,
+      next: "/account",
+      remember: true,
+      devCode: sent.data.dev_code,
+    });
     redirect("/verify");
   }
   return {

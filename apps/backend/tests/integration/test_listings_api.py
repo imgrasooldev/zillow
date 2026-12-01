@@ -62,6 +62,23 @@ async def test_cursor_pagination_walks_all_pages(client: AsyncClient) -> None:
     assert len(seen) == len(set(seen)) == 4
 
 
+async def test_price_sort_pages_in_order(client: AsyncClient) -> None:
+    for sort, descending in (("price_asc", False), ("price_desc", True)):
+        prices: list[float] = []
+        cursor = None
+        while True:
+            params = {"country": "pk", "limit": 1, "sort": sort} | (
+                {"cursor": cursor} if cursor else {}
+            )
+            page = (await client.get("/api/v1/listings", params=params)).json()
+            prices += [float(item["price"]["amount"]) for item in page["items"]]
+            cursor = page["next_cursor"]
+            if not cursor:
+                break
+        assert len(prices) == 4
+        assert prices == sorted(prices, reverse=descending)
+
+
 async def test_unknown_listing_is_problem_json(client: AsyncClient) -> None:
     response = await client.get(f"/api/v1/listings/{uuid.uuid4()}")
     assert response.status_code == 404

@@ -9,13 +9,28 @@ import { useHydrated } from "./useHydrated";
 
 /** Prototype "Reset your password" form. */
 export function ForgotForm() {
-  const [state, action, pending] = useActionState(forgotAction, {} as FormState, "/forgot");
+  const [state, action, pending] = useActionState(
+    forgotAction,
+    {} as FormState,
+    "/forgot",
+  );
   const ready = useHydrated();
   return (
-    <form className="x-form" action={action} style={{ marginTop: 18 }} noValidate>
+    <form
+      className="x-form"
+      action={action}
+      style={{ marginTop: 18 }}
+      noValidate
+    >
       <label>
         Email or mobile
-        <input name="id" required placeholder="you@example.com" defaultValue={state.values?.id} aria-invalid={state.fields?.id ? true : undefined} />
+        <input
+          name="id"
+          required
+          placeholder="you@example.com"
+          defaultValue={state.values?.id}
+          aria-invalid={state.fields?.id ? true : undefined}
+        />
       </label>
       <div className="x-err" role="alert">
         {state.error ?? state.fields?.id ?? ""}
@@ -23,7 +38,10 @@ export function ForgotForm() {
       {state.notice && (
         <p className="x-note" role="status" style={{ margin: 0 }}>
           {state.notice}{" "}
-          <Link href="/login?with=phone" style={{ fontWeight: 800, color: "var(--p)" }}>
+          <Link
+            href="/login?with=phone"
+            style={{ fontWeight: 800, color: "var(--p)" }}
+          >
             Sign in with mobile
           </Link>
         </p>

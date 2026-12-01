@@ -4,12 +4,19 @@ import { Suspense } from "react";
 
 import { COUNTRY_INFO } from "@/components/ui/Flag";
 import { AuthShell, TermsNote } from "@/features/auth/components/AuthShell";
-import { EmailLoginForm, PhoneLoginForm } from "@/features/auth/components/LoginPanel";
+import {
+  EmailLoginForm,
+  PhoneLoginForm,
+} from "@/features/auth/components/LoginPanel";
 import { SocialButtons } from "@/features/auth/components/SocialButtons";
 
 export const metadata: Metadata = { title: "Log in" };
 
-async function LoginBody({ searchParams }: { searchParams: PageProps<"/login">["searchParams"] }) {
+async function LoginBody({
+  searchParams,
+}: {
+  searchParams: PageProps<"/login">["searchParams"];
+}) {
   const params = await searchParams;
   const next = typeof params.next === "string" ? params.next : "";
   const mode = params.with === "phone" ? "phone" : "email";
@@ -33,13 +40,18 @@ async function LoginBody({ searchParams }: { searchParams: PageProps<"/login">["
           <span className={mode === "email" ? "on" : undefined}>Email</span>
         </Link>
         <Link href={tab("phone")} replace>
-          <span className={mode === "phone" ? "on" : undefined}>Mobile number</span>
+          <span className={mode === "phone" ? "on" : undefined}>
+            Mobile number
+          </span>
         </Link>
       </div>
       {mode === "email" ? (
         <EmailLoginForm next={next || "/account"} />
       ) : (
-        <PhoneLoginForm next={next || "/account"} placeholder={COUNTRY_INFO.ae.phone} />
+        <PhoneLoginForm
+          next={next || "/account"}
+          placeholder={COUNTRY_INFO.ae.phone}
+        />
       )}
     </>
   );

@@ -12,7 +12,9 @@ export const metadata: Metadata = { title: "Enter the code" };
 /** Show the number with the middle hidden, e.g. +97150•••4321. */
 function masked(phone: string): string {
   const digits = phone.replace(/[^\d+]/g, "");
-  return digits.length > 7 ? `${digits.slice(0, 6)}•••${digits.slice(-4)}` : digits;
+  return digits.length > 7
+    ? `${digits.slice(0, 6)}•••${digits.slice(-4)}`
+    : digits;
 }
 
 async function VerifyBody() {
@@ -21,11 +23,13 @@ async function VerifyBody() {
   return (
     <>
       <p className="m">
-        We sent a 6-digit code to <b style={{ color: "var(--ink)" }}>{masked(pending.phone)}</b>.
+        We sent a 6-digit code to{" "}
+        <b style={{ color: "var(--ink)" }}>{masked(pending.phone)}</b>.
         {pending.devCode && (
           <>
             {" "}
-            Development code: <b style={{ color: "var(--ink)" }}>{pending.devCode}</b>
+            Development code:{" "}
+            <b style={{ color: "var(--ink)" }}>{pending.devCode}</b>
           </>
         )}
       </p>

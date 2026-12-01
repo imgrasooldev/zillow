@@ -25,7 +25,11 @@ export function RegisterForm({
   role: string;
   phonePlaceholder: string;
 }) {
-  const [state, action, pending] = useActionState(registerAction, {} as FormState, "/register");
+  const [state, action, pending] = useActionState(
+    registerAction,
+    {} as FormState,
+    "/register",
+  );
   const ready = useHydrated();
   const chosen = state.values?.role ?? role;
   const err = (name: string) => (state.fields?.[name] ? true : undefined);
@@ -35,7 +39,12 @@ export function RegisterForm({
       <div className="x-roles" role="radiogroup" aria-label="I want to">
         {ROLES.map((r) => (
           <label key={r.value}>
-            <input type="radio" name="role" value={r.value} defaultChecked={chosen === r.value} />
+            <input
+              type="radio"
+              name="role"
+              value={r.value}
+              defaultChecked={chosen === r.value}
+            />
             <Icon name={r.icon} />
             {r.label}
           </label>

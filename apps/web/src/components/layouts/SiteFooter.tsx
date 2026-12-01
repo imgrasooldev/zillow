@@ -6,11 +6,11 @@ const COLUMNS: { title: string; links: [string, string][] }[] = [
   {
     title: "Buy and rent",
     links: [
-      ["Homes for sale", "/?purpose=sale"],
-      ["Homes for rent", "/?purpose=rent"],
+      ["Homes for sale", "/search?purpose=sale"],
+      ["Homes for rent", "/search?purpose=rent"],
       ["Off-plan and new projects", "/projects"],
-      ["Commercial", "/?type=commercial"],
-      ["Land and plots", "/?type=plot"],
+      ["Commercial", "/search?type=commercial"],
+      ["Land and plots", "/search?type=plot"],
       ["Sold homes", "/market?tab=sold"],
     ],
   },
@@ -22,7 +22,7 @@ const COLUMNS: { title: string; links: [string, string][] }[] = [
       ["Mortgage calculator", "/calculators"],
       ["Rent vs buy", "/calculators?tab=rentbuy"],
       ["Market reports", "/market"],
-      ["Map search", "/?view=map"],
+      ["Map search", "/search?purpose=sale"],
     ],
   },
   {
@@ -38,7 +38,7 @@ const COLUMNS: { title: string; links: [string, string][] }[] = [
   },
 ];
 
-/** Prototype footer (Cobalt Market colours). */
+/** Prototype footer (Souk Red: light grey, red dot on the logo). */
 export function SiteFooter() {
   return (
     <footer className="ft">
@@ -46,10 +46,11 @@ export function SiteFooter() {
         <div>
           <Link className="logo" href="/">
             basera
+            <i />
           </Link>
           <p className="m">
-            Homes, plots and rentals in the UAE, Saudi Arabia, Pakistan and the USA, with a fair price
-            for every address.
+            Homes, plots and rentals in the UAE, Saudi Arabia, Pakistan and the
+            USA, with a fair price for every address.
           </p>
           <div className="apps">
             {["App Store", "Google Play", "AppGallery"].map((store) => (
@@ -62,7 +63,7 @@ export function SiteFooter() {
         <div>
           <h4>Countries</h4>
           {(Object.keys(COUNTRY_INFO) as CountryCode[]).map((cc) => (
-            <Link key={cc} href={`/?country=${cc}`}>
+            <Link key={cc} href={`/?country=${cc}`} prefetch={false}>
               <span>
                 <Flag country={cc} width={16} /> {COUNTRY_INFO[cc].full}
               </span>

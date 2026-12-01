@@ -38,21 +38,28 @@ Last updated: 2026-12-02
   admin; approve / reject sirf admin; baqi status sirf poster. Rate limit abhi in-memory
   (Redis baad mein). SMS abhi `LogSmsSender` (asal provider baqi). Migration 0002. 45 tests.
 - **Web UI qaida (owner, 2026-12-02): "ditto UI"** — web ki har screen design branch ke
-  prototype jaisi hu-ba-hu banani hai. Bunyaad **Cobalt Market** (`3-cobalt-market.html`).
+  prototype jaisi hu-ba-hu banani hai, har block aur style. Bunyaad **Souk Red** (`1-souk-red.html`,
+  prototype `V===1`); Cobalt nahi (pehle ghalti se Cobalt bana tha, owner ne 2026-12-02 ko badalwaya).
   Prototype ka CSS `apps/web/src/styles/prototype.css` mein usi class naam ke saath port hai
-  (`.btn`, `.seg`, `.x-auth`, `.u7/.h7/.c7`, `.ft`...); naya page banate waqt pehle
+  (`.btn`, `.seg`, `.x-auth`, `.vbar/.h1/.cbar/.tb12`, `.ft`, home `.hero/.cntry/.bn/.mos/.rates`...); naya page banate waqt pehle
   `git show origin/design:core/<file>` se asal markup dekh kar copy karna.
 - **Web auth (2026-12-02):** `(auth)` route group (header/footer nahi, prototype jaisa poori
   screen): `/login` (Email / Mobile tabs, social buttons "coming soon", Keep me signed in = asal),
   `/verify` (6 dabbe, resend 30s; phone httpOnly cookie `basera_otp` mein, URL mein nahi),
   `/register` (role tiles), `/forgot` (email reset abhi nahi, mobile code ka raasta). Tokens
   httpOnly cookies (`basera_at`, `basera_rt`); `src/proxy.ts` refresh + `/account` guard. `(site)`
-  group par Cobalt header/footer; ban'ne wale sections `[...section]` "Coming soon" page.
+  group par Souk Red header/footer; ban'ne wale sections `[...section]` "Coming soon" page.
   Next 16 notes: cookies Suspense ke andar; PPR mein bina-JS form POST khaali page deta hai, is
   liye auth buttons hydration tak disabled (`useHydrated`). Chhupe browser pane mein rAF band
   hota hai, Suspense wala hissa hydrate nahi hota — UI test owner ke Chrome mein karna.
-- Baqi: header ka mulk abhi hamesha UAE; account page aur home abhi ditto nahi; agent licence
-  aur newsletter fields (backend mein nahi). Agla kaam: home + search ditto, Redis rate limiter,
+- **Home + search (2026-12-02):** Souk Red ditto, asal API listings. Mulk `?country=` se cookie
+  `basera_cc` (proxy; prefetch par nahi). Ghar ki tasveer `art.js` ka TS port
+  (`features/properties/art`), map `mapSVG` ka port, area ke map points prototype data se
+  (`features/properties/market.ts`). Backend `GET /listings?sort=newest|price_asc|price_desc`
+  (cursor mein price). Jo data backend mein nahi (badges, views, price dropped, recently sold,
+  news, agents) woh block abhi nahi dikhate ya "coming soon"; bank rates "Sample figures" likh kar.
+- Baqi: account page ditto nahi; agent licence aur newsletter fields (backend mein nahi).
+  Agla kaam: property page ditto, Redis rate limiter,
   SMS provider, pehla admin banane ki command, agents / agencies aur leads.
 
 ---

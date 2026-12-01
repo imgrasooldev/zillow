@@ -11,8 +11,15 @@ const RESEND_SECONDS = 30;
 
 /** Prototype "Enter the code" form: six boxes, auto-advance, paste a whole code, resend timer. */
 export function VerifyForm() {
-  const [state, action, pending] = useActionState(verifyOtpAction, empty, "/verify");
-  const [resendState, resend, resending] = useActionState(resendOtpAction, empty);
+  const [state, action, pending] = useActionState(
+    verifyOtpAction,
+    empty,
+    "/verify",
+  );
+  const [resendState, resend, resending] = useActionState(
+    resendOtpAction,
+    empty,
+  );
   const ready = useHydrated();
   const [digits, setDigits] = useState<string[]>(Array(6).fill(""));
   const [left, setLeft] = useState(RESEND_SECONDS);
@@ -38,7 +45,12 @@ export function VerifyForm() {
 
   return (
     <>
-      <form className="x-form" action={action} style={{ marginTop: 18 }} noValidate>
+      <form
+        className="x-form"
+        action={action}
+        style={{ marginTop: 18 }}
+        noValidate
+      >
         <input type="hidden" name="code" value={digits.join("")} />
         <div className="x-otp" role="group" aria-label="6-digit code">
           {digits.map((d, i) => (
@@ -55,7 +67,8 @@ export function VerifyForm() {
               autoFocus={i === 0}
               onChange={(e) => put(i, e.target.value)}
               onKeyDown={(e) => {
-                if (e.key === "Backspace" && !d && i > 0) boxes.current[i - 1]?.focus();
+                if (e.key === "Backspace" && !d && i > 0)
+                  boxes.current[i - 1]?.focus();
               }}
             />
           ))}

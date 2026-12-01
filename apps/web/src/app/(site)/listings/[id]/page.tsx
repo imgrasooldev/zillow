@@ -15,7 +15,11 @@ async function load(id: string): Promise<Listing> {
   }
 }
 
-async function ListingDetail({ params }: { params: PageProps<"/listings/[id]">["params"] }) {
+async function ListingDetail({
+  params,
+}: {
+  params: PageProps<"/listings/[id]">["params"];
+}) {
   const listing = await load((await params).id);
   return (
     <article style={{ marginTop: 28 }}>
@@ -24,7 +28,13 @@ async function ListingDetail({ params }: { params: PageProps<"/listings/[id]">["
         {listing.area_name}, {listing.city}
       </p>
       <h1 style={{ margin: "6px 0" }}>{listing.title}</h1>
-      <p style={{ font: "700 30px var(--font-heading)", color: "var(--primary)", margin: "8px 0" }}>
+      <p
+        style={{
+          font: "700 30px var(--font-heading)",
+          color: "var(--primary)",
+          margin: "8px 0",
+        }}
+      >
         {formatPrice(listing)}
       </p>
       <p style={{ fontWeight: 700 }}>
@@ -38,8 +48,10 @@ async function ListingDetail({ params }: { params: PageProps<"/listings/[id]">["
 
 export default function ListingPage({ params }: PageProps<"/listings/[id]">) {
   return (
-    <Suspense fallback={<p style={{ marginTop: 28 }}>Loading…</p>}>
-      <ListingDetail params={params} />
-    </Suspense>
+    <div className="w">
+      <Suspense fallback={<p style={{ marginTop: 28 }}>Loading…</p>}>
+        <ListingDetail params={params} />
+      </Suspense>
+    </div>
   );
 }

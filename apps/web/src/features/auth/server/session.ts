@@ -1,7 +1,13 @@
 /** Session cookies and the current-user lookup (the web's Data Access Layer for auth). */
 import { cookies } from "next/headers";
 
-import { ACCESS_COOKIE, OTP_COOKIE, REFRESH_COOKIE, accessCookie, refreshCookie } from "../cookies";
+import {
+  ACCESS_COOKIE,
+  OTP_COOKIE,
+  REFRESH_COOKIE,
+  accessCookie,
+  refreshCookie,
+} from "../cookies";
 import type { AuthUser, TokenResponse } from "../types";
 import { authApi } from "./backend";
 
@@ -9,7 +15,10 @@ import { authApi } from "./backend";
  * Call only from Server Actions or Route Handlers (cookies can be written there).
  * `remember=false` makes the refresh cookie end when the browser closes.
  */
-export async function startSession(tokens: TokenResponse, remember = true): Promise<void> {
+export async function startSession(
+  tokens: TokenResponse,
+  remember = true,
+): Promise<void> {
   const jar = await cookies();
   jar.set(accessCookie(tokens.access_token, tokens.expires_in));
   const refresh = refreshCookie(tokens.refresh_token);

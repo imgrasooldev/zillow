@@ -60,7 +60,11 @@ async function Profile() {
         </div>
         <div>
           <dt>Member since</dt>
-          <dd>{new Date(user.created_at).toLocaleDateString("en-GB", { dateStyle: "long" })}</dd>
+          <dd>
+            {new Date(user.created_at).toLocaleDateString("en-GB", {
+              dateStyle: "long",
+            })}
+          </dd>
         </div>
       </dl>
       <form action={logoutAction}>
@@ -72,8 +76,12 @@ async function Profile() {
 
 export default function AccountPage() {
   return (
-    <Suspense fallback={<p style={{ marginTop: 32 }}>Loading your account…</p>}>
-      <Profile />
-    </Suspense>
+    <div className="w">
+      <Suspense
+        fallback={<p style={{ marginTop: 32 }}>Loading your account…</p>}
+      >
+        <Profile />
+      </Suspense>
+    </div>
   );
 }

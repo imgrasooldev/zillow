@@ -30,7 +30,11 @@ async function RegisterBody({
       </p>
       <SocialButtons country="ae" />
       <div className="x-or">or sign up with email</div>
-      <RegisterForm next={next || "/account"} role={role} phonePlaceholder={COUNTRY_INFO.ae.phone} />
+      <RegisterForm
+        next={next || "/account"}
+        role={role}
+        phonePlaceholder={COUNTRY_INFO.ae.phone}
+      />
     </>
   );
 }

@@ -3,6 +3,7 @@
 import uuid
 from dataclasses import dataclass
 from decimal import Decimal
+from enum import StrEnum
 from typing import Protocol
 
 from app.modules.properties.domain.entities.listing import (
@@ -12,6 +13,12 @@ from app.modules.properties.domain.entities.listing import (
     Purpose,
 )
 from app.shared.pagination.cursor import Cursor, Page
+
+
+class ListingSort(StrEnum):
+    Newest = "newest"
+    PriceLow = "price_asc"
+    PriceHigh = "price_desc"
 
 
 @dataclass(frozen=True, slots=True)
@@ -24,6 +31,7 @@ class ListingFilters:
     max_price: Decimal | None = None
     text: str | None = None
     only_public: bool = True
+    sort: ListingSort = ListingSort.Newest
 
 
 class ListingRepository(Protocol):

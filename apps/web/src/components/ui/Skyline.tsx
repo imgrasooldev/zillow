@@ -11,11 +11,33 @@ function rng(seed: number) {
 }
 
 type Shape =
-  | { t: "rect"; x: number; y: number; w: number; h: number; fill: string; o?: number }
+  | {
+      t: "rect";
+      x: number;
+      y: number;
+      w: number;
+      h: number;
+      fill: string;
+      o?: number;
+    }
   | { t: "path"; d: string; fill: string; stroke?: string }
-  | { t: "ellipse"; cx: number; cy: number; rx: number; ry: number; fill: string };
+  | {
+      t: "ellipse";
+      cx: number;
+      cy: number;
+      rx: number;
+      ry: number;
+      fill: string;
+    };
 
-function shapes(cc: Country, W: number, H: number, c1: string, c2: string, win?: string): Shape[] {
+function shapes(
+  cc: Country,
+  W: number,
+  H: number,
+  c1: string,
+  c2: string,
+  win?: string,
+): Shape[] {
   const R = rng(cc.charCodeAt(0) * 7);
   const out: Shape[] = [];
   let x = -20;
@@ -45,8 +67,22 @@ function shapes(cc: Country, W: number, H: number, c1: string, c2: string, win?:
       fill: c2,
       d: `M${m - 30} ${b}L${m - 20} ${b - H * 0.8}Q${m} ${b - H * 1.02} ${m + 20} ${b - H * 0.8}L${m + 30} ${b}Z`,
     });
-    out.push({ t: "ellipse", cx: m, cy: b - H * 0.78, rx: 12, ry: H * 0.09, fill: c1 });
-    out.push({ t: "rect", x: W * 0.32, y: b - H * 0.6, w: 40, h: H * 0.6, fill: c2 });
+    out.push({
+      t: "ellipse",
+      cx: m,
+      cy: b - H * 0.78,
+      rx: 12,
+      ry: H * 0.09,
+      fill: c1,
+    });
+    out.push({
+      t: "rect",
+      x: W * 0.32,
+      y: b - H * 0.6,
+      w: 40,
+      h: H * 0.6,
+      fill: c2,
+    });
     out.push({
       t: "path",
       fill: c2,
@@ -60,7 +96,14 @@ function shapes(cc: Country, W: number, H: number, c1: string, c2: string, win?:
       d: `M${m - 26} ${b}L${m - 12} ${b - H * 0.45}L${m - 8} ${b - H * 0.85}L${m - 4} ${b - H * 0.92}L${m} ${b - H * 1.02}L${m + 4} ${b - H * 0.92}L${m + 8} ${b - H * 0.85}L${m + 12} ${b - H * 0.45}L${m + 26} ${b}Z`,
     });
     const dx = W * 0.28;
-    out.push({ t: "rect", x: dx - 70, y: b - H * 0.32, w: 140, h: H * 0.32, fill: c2 });
+    out.push({
+      t: "rect",
+      x: dx - 70,
+      y: b - H * 0.32,
+      w: 140,
+      h: H * 0.32,
+      fill: c2,
+    });
     out.push({
       t: "path",
       fill: c2,
@@ -72,7 +115,14 @@ function shapes(cc: Country, W: number, H: number, c1: string, c2: string, win?:
         fill: c2,
         d: `M${dx + o - 14} ${b - H * 0.32}Q${dx + o} ${b - H * 0.48} ${dx + o + 14} ${b - H * 0.32}Z`,
       });
-      out.push({ t: "rect", x: dx + o + (o < 0 ? -26 : 20), y: b - H * 0.6, w: 6, h: H * 0.6, fill: c2 });
+      out.push({
+        t: "rect",
+        x: dx + o + (o < 0 ? -26 : 20),
+        y: b - H * 0.6,
+        w: 6,
+        h: H * 0.6,
+        fill: c2,
+      });
     }
   }
   if (cc === "us") {
@@ -99,7 +149,15 @@ function shapes(cc: Country, W: number, H: number, c1: string, c2: string, win?:
   if (win) {
     const R2 = rng(5);
     for (let k = 0; k < 160; k++) {
-      out.push({ t: "rect", x: R2() * W, y: H * 0.45 + R2() * H * 0.52, w: 3, h: 4, fill: win, o: 0.3 + R2() * 0.6 });
+      out.push({
+        t: "rect",
+        x: R2() * W,
+        y: H * 0.45 + R2() * H * 0.52,
+        w: 3,
+        h: 4,
+        fill: win,
+        o: 0.3 + R2() * 0.6,
+      });
     }
   }
   return out;
@@ -108,24 +166,63 @@ function shapes(cc: Country, W: number, H: number, c1: string, c2: string, win?:
 export function Skyline({
   country = "ae",
   className,
-  colors = ["rgba(255,255,255,.10)", "rgba(255,255,255,.18)", "rgba(255,230,170,.9)"],
+  colors = [
+    "rgba(255,255,255,.10)",
+    "rgba(255,255,255,.18)",
+    "rgba(255,230,170,.9)",
+  ],
+  width: W = 800,
+  height: H = 300,
+  ground,
 }: {
   country?: Country;
   className?: string;
   colors?: [string, string, string?];
+  width?: number;
+  height?: number;
+  /** Optional strip of ground under the buildings (the home hero uses one). */
+  ground?: { height: number; fill: string };
 }) {
-  const W = 800;
-  const H = 300;
+  const VH = H + (ground?.height ?? 0);
   return (
-    <svg className={className} viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+    <svg
+      className={className}
+      viewBox={`0 0 ${W} ${VH}`}
+      preserveAspectRatio="xMidYMax slice"
+      aria-hidden="true"
+    >
       {shapes(country, W, H, colors[0], colors[1], colors[2]).map((s, i) =>
         s.t === "rect" ? (
-          <rect key={i} x={s.x} y={s.y} width={s.w} height={s.h} fill={s.fill} opacity={s.o} />
+          <rect
+            key={i}
+            x={s.x}
+            y={s.y}
+            width={s.w}
+            height={s.h}
+            fill={s.fill}
+            opacity={s.o}
+          />
         ) : s.t === "ellipse" ? (
-          <ellipse key={i} cx={s.cx} cy={s.cy} rx={s.rx} ry={s.ry} fill={s.fill} />
+          <ellipse
+            key={i}
+            cx={s.cx}
+            cy={s.cy}
+            rx={s.rx}
+            ry={s.ry}
+            fill={s.fill}
+          />
         ) : (
-          <path key={i} d={s.d} fill={s.fill} stroke={s.stroke} strokeWidth={s.stroke ? 5 : undefined} />
+          <path
+            key={i}
+            d={s.d}
+            fill={s.fill}
+            stroke={s.stroke}
+            strokeWidth={s.stroke ? 5 : undefined}
+          />
         ),
+      )}
+      {ground && (
+        <rect y={H} width={W} height={ground.height} fill={ground.fill} />
       )}
     </svg>
   );
