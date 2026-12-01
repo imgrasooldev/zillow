@@ -22,6 +22,7 @@ function activeLabel(path: string, query: URLSearchParams): string {
       ? "Rent"
       : "Buy";
   }
+  if (path.startsWith("/listings/")) return "Buy";
   const hit = ITEMS.find((i) => i.href.split("?")[0] === path);
   return hit?.label ?? "";
 }

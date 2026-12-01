@@ -19,7 +19,8 @@ export interface MarketInfo {
     rate: number,
     years: number,
   ][];
-  loan: { down: number };
+  /** Sample loan settings from the prototype: down payment %, yearly rate %, years. */
+  loan: { down: number; rate: number; years: number };
 }
 
 export const MARKETS: Record<CountryCode, MarketInfo> = {
@@ -31,7 +32,7 @@ export const MARKETS: Record<CountryCode, MarketInfo> = {
       ["FA", "#1B4D9B", "First Abu Dhabi Bank", "Fixed for 5 years", 4.49, 25],
       ["DI", "#0F6E5C", "Dubai Islamic Bank", "Islamic Ijara", 4.25, 25],
     ],
-    loan: { down: 20 },
+    loan: { down: 20, rate: 4.2, years: 25 },
     cities: {
       Dubai: [
         ["Downtown Dubai", 520, 300, "apt"],
@@ -69,7 +70,7 @@ export const MARKETS: Record<CountryCode, MarketInfo> = {
       ["RB", "#2E3192", "Riyad Bank", "Islamic · Ijara", 5.45, 25],
       ["AL", "#8C1D40", "Alinma Bank", "Islamic · Ijara", 5.5, 25],
     ],
-    loan: { down: 10 },
+    loan: { down: 10, rate: 5.3, years: 25 },
     cities: {
       Riyadh: [
         ["Al Malqa", 420, 160, "house"],
@@ -105,7 +106,7 @@ export const MARKETS: Record<CountryCode, MarketInfo> = {
       ["UB", "#1565C0", "UBL", "Floating · KIBOR + 2%", 13.5, 20],
       ["BA", "#B71C1C", "Bank Alfalah", "Islamic option", 13.7, 20],
     ],
-    loan: { down: 30 },
+    loan: { down: 30, rate: 13.5, years: 20 },
     cities: {
       Lahore: [
         ["DHA Phase 6", 560, 360, "house"],
@@ -136,7 +137,7 @@ export const MARKETS: Record<CountryCode, MarketInfo> = {
       ["RK", "#1E2A5A", "Rocket Mortgage", "30-year fixed", 6.29, 30],
       ["ZH", "#006AFF", "Basera Home Loans", "30-year fixed", 6.21, 30],
     ],
-    loan: { down: 20 },
+    loan: { down: 20, rate: 6.3, years: 30 },
     cities: {
       "Austin, TX": [
         ["Zilker", 360, 420, "house"],

@@ -58,8 +58,12 @@ Last updated: 2026-12-02
   (`features/properties/market.ts`). Backend `GET /listings?sort=newest|price_asc|price_desc`
   (cursor mein price). Jo data backend mein nahi (badges, views, price dropped, recently sold,
   news, agents) woh block abhi nahi dikhate ya "coming soon"; bank rates "Sample figures" likh kar.
+- **Property page (2026-12-02):** `/listings/[id]` Souk Red ditto (gallery, price, facts, monthly
+  cost sample bank rates se, price history, similar homes, tour box, contact box). Prototype CSS
+  `.prop` ke andar scoped (home `.tabs` / search `.crumb` se takrao na ho). Tour booking, contact,
+  save/hide abhi "coming soon"; share chalta hai.
 - Baqi: account page ditto nahi; agent licence aur newsletter fields (backend mein nahi).
-  Agla kaam: property page ditto, Redis rate limiter,
+  Agla kaam: Post Ad (sell) flow + pehla admin, Redis rate limiter,
   SMS provider, pehla admin banane ki command, agents / agencies aur leads.
 
 ---

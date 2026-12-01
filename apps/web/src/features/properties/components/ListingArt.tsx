@@ -45,10 +45,12 @@ export function ListingArt({
   listing,
   uid,
   night,
+  viewBox,
 }: {
   listing: Pick<Listing, "id" | "property_type">;
   uid: string;
   night?: boolean;
+  viewBox?: string;
 }) {
   return (
     <ArtSvg
@@ -56,6 +58,7 @@ export function ListingArt({
       kind={artKind(listing)}
       uid={uid}
       night={night}
+      viewBox={viewBox}
     />
   );
 }
