@@ -1,0 +1,38 @@
+"""Port for listing storage. Adapters live in the infrastructure layer."""
+
+import uuid
+from dataclasses import dataclass
+from decimal import Decimal
+from typing import Protocol
+
+from app.modules.properties.domain.entities.listing import (
+    CountryCode,
+    Listing,
+    PropertyType,
+    Purpose,
+)
+from app.shared.pagination.cursor import Cursor, Page
+
+
+@dataclass(frozen=True, slots=True)
+class ListingFilters:
+    country: CountryCode
+    purpose: Purpose | None = None
+    property_type: PropertyType | None = None
+    city: str | None = None
+    min_bedrooms: int | None = None
+    max_price: Decimal | None = None
+    text: str | None = None
+    only_public: bool = True
+
+
+class ListingRepository(Protocol):
+    async def get(self, listing_id: uuid.UUID) -> Listing | None: ...
+
+    async def add(self, listing: Listing) -> None: ...
+
+    async def save(self, listing: Listing) -> None: ...
+
+    async def search(
+        self, filters: ListingFilters, cursor: Cursor | None, limit: int
+    ) -> Page[Listing]: ...

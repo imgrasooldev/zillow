@@ -1,0 +1,77 @@
+.hero {
+  margin: 28px 0 18px;
+  padding: 32px;
+  border-radius: 16px;
+  background: linear-gradient(135deg, var(--primary-dark), #1a3ab8 60%, var(--primary));
+  color: #fff;
+}
+.hero h1 {
+  margin: 0 0 16px;
+  font-size: 34px;
+}
+.search {
+  display: flex;
+  gap: 8px;
+  max-width: 640px;
+}
+.search input {
+  flex: 1;
+  border: 0;
+  border-radius: 8px;
+  padding: 12px 14px;
+  font: inherit;
+}
+.search button {
+  border: 0;
+  border-radius: 8px;
+  padding: 0 22px;
+  background: var(--accent);
+  color: #fff;
+  font: inherit;
+  font-weight: 800;
+  cursor: pointer;
+}
+.chips {
+  display: flex;
+  gap: 8px;
+  margin-top: 14px;
+}
+.chips a {
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 0.12);
+  font-weight: 700;
+  font-size: 14px;
+}
+.chips a[aria-current="true"] {
+  background: #fff;
+  color: var(--primary-dark);
+}
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 18px;
+}
+.filters a {
+  padding: 7px 14px;
+  border-radius: 999px;
+  background: var(--tint);
+  font-weight: 700;
+  font-size: 14px;
+}
+.filters a[aria-current="true"] {
+  background: var(--primary);
+  color: #fff;
+}
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 16px;
+}
+.notice {
+  padding: 16px;
+  border-radius: 10px;
+  background: var(--tint);
+  color: var(--muted);
+}
