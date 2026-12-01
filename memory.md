@@ -1,0 +1,179 @@
+# Basera — project memory
+
+Zillow / Zameen / Bayut jaisa **property listing platform** (sirf listings: buy, rent, new projects,
+plots, agents, estimates). Trading / order book / bid-ask bilkul nahi. UI English, 4 mulk: UAE, KSA,
+Pakistan, USA.
+
+Last updated: 2026-12-01
+
+---
+
+## 1. Abhi ka haal
+
+- Clickable UI/UX prototype (static HTML/JS, sample data) — 3 designs: Souk Red, Oasis Green,
+  Cobalt Market (sab se detailed). Baqi designs owner ne hatwa diye.
+- Source: `D:\digital_karobar_pos\property-global-app` (POS repo mein commit **nahi** hota).
+- GitHub repo "zillow" (branch `main`) → Vercel auto-deploy → https://zillow-self.vercel.app
+- Asal app abhi bana nahi; neeche wala architecture target hai.
+
+---
+
+## 2. Target architecture (owner ka document, mukhtasar)
+
+**Stack:** Python + FastAPI (backend), Next.js + TypeScript (web), Flutter + Dart (mobile).
+API-first, modular, cloud-native, AI-ready, horizontally scalable.
+
+**Patterns:** modular monolith (microservices-ready), Clean Architecture, DDD, Hexagonal
+(ports/adapters), feature-first, event-driven, stateless, CQRS jahan zaroori, transactional outbox,
+repository + unit of work, DI, multi-tenant ready, configuration-driven, backward compatible.
+
+**Repo (monorepo):** `apps/` (backend, web, admin-portal, agent-portal, mobile, agent-mobile),
+`services/` (ai, search, notification, media, analytics — future scaling ke liye reserved),
+`packages/` (api-contracts, shared-types, design-system, design-tokens, configurations,
+generated-clients), `infrastructure/` (docker, terraform, kubernetes, networking, monitoring,
+security, backups), `data/`, `tests/` (contract, e2e, performance, security, resilience), `docs/`
+(architecture, api, database, adr, security, runbooks), `.github/workflows`.
+
+**Backend:** `app/` → core (config, security, exceptions, logging, telemetry, permissions,
+feature_flags), middleware (auth, rate limit, request/correlation id, security headers, logging,
+timeout, exception handler), modules (authentication, users, properties, agencies, locations,
+search, payments, subscriptions, messaging, notifications, analytics, media, administration),
+infrastructure (db, cache, messaging, storage, search, email, sms, push, external APIs, AI
+providers), shared, workers, api (v1, internal, webhooks, health).
+Har module: `domain/` (entities, value objects, aggregates, repositories, services, events,
+policies, specifications) → `application/` (use cases, commands, queries, handlers, dto) →
+`infrastructure/` (persistence, integrations, adapters) → `presentation/` (api/v1 routes,
+requests, responses) + `public.py`.
+
+**API:** REST + OpenAPI, URL versioning, RFC 9457 errors, cursor pagination, filtering/sorting,
+sparse fields, bulk ops, payload/response limits, timeouts, idempotency keys, ETags, contract tests,
+auto-generated TS + Flutter clients, webhooks (signature, replay protection).
+**Gateway:** single entry, auth, distributed rate limit, WAF, bot/DDoS protection, CORS, quotas.
+**Rate limiting:** Redis (token bucket / sliding window) per IP / user / device / key / endpoint /
+tenant / plan; login, OTP, reset, search, upload, WebSocket aur AI token throttling; 429 +
+Retry-After.
+
+**Auth:** OAuth 2.0 / OIDC, short-lived tokens, refresh rotation + reuse detection, MFA, TOTP,
+passkeys, passwordless, social, SSO, PKCE (mobile), secure cookies (web), Argon2id, device
+sessions, audit trail.
+**Authorization:** RBAC + ABAC + permissions, object/field/organization/tenant level,
+default-deny, least privilege, separation of duties.
+
+**Data:** PostgreSQL + PostGIS + pgvector, SQLAlchemy 2 + Alembic, PgBouncer, read replicas,
+indexes (composite / partial / GIN / GiST), optimistic locking, UUIDv7, UTC, Decimal money,
+partitioning jahan zaroori, soft delete, PITR, zero-downtime migrations (expand-and-contract),
+RLS jahan zaroori.
+**Cache:** Redis multi-layer, cache-aside, SWR, event invalidation, stampede/penetration/avalanche
+protection, TTL jitter.
+**Search:** OpenSearch — full-text, geo, semantic + hybrid, facets, autocomplete, typo tolerance,
+synonyms, async indexing, aliases, zero-downtime reindex.
+**Events / jobs:** RabbitMQ, outbox + inbox, schema versioning, idempotent consumers, DLQ, retries
+with backoff + jitter, Saga (future), Kafka (future). Celery: priority queues, scheduled, AI and
+media workers, timeouts, retry limits.
+**Real-time:** WebSocket + SSE, Redis Pub/Sub, presence, heartbeat, reconnection, horizontal
+scaling.
+**AI:** alag AI service, multi-provider (OpenAI / Anthropic / Google / local), model routing +
+fallback, prompt versioning, structured output validation, RAG + hybrid retrieval, guardrails,
+prompt-injection protection, PII redaction, per-user quotas, cost monitoring, model registry
+(MLflow), drift detection, A/B testing.
+**Security:** Zero Trust, OWASP Top 10 / API / ASVS, CSP, HSTS, encryption at rest + field level,
+secrets manager + rotation, signed URLs, malware scanning, SAST / DAST, SBOM, audit logs.
+**Media:** S3 + CDN, presigned / multipart / resumable uploads, WebP / AVIF, thumbnails, video
+transcoding, malware scan.
+**Web (Next.js):** App Router, RSC, SSR / SSG / ISR, TanStack Query, Zustand, Zod, React Hook
+Form, generated clients, WCAG 2.2 AA, i18n + RTL, PWA, SEO (sitemaps, canonical, structured data),
+Core Web Vitals.
+**Mobile (Flutter):** feature-first clean architecture, Riverpod, Dio, GoRouter, Freezed, Drift,
+secure storage, token refresh, offline queue + sync, deep links, push, remote config, feature
+flags, force update, flavors (dev / staging / prod), crash reporting.
+**Infra / DevOps:** AWS, Terraform, Docker, ECS / Fargate first (Kubernetes later), VPC, ALB,
+auto scaling, managed Postgres / Redis / OpenSearch / MQ, multi-AZ. GitHub Actions, trunk-based,
+protected branches, conventional commits, semver, blue-green / canary, auto rollback, preview envs.
+**Observability:** OpenTelemetry, Prometheus, Grafana, Loki, Tempo, Sentry, SLI / SLO / error
+budgets, structured JSON logs with PII masking.
+**Testing:** test pyramid, Pytest, Vitest + Playwright, k6, contract tests, Testcontainers,
+security, accessibility, AI evaluation.
+**Global:** multi-language, RTL, multi-currency, timezones, country rules, metric / imperial,
+data residency readiness. **Privacy:** consent, data minimization, export / delete, GDPR-ready.
+
+**Non-negotiable rules:** controllers mein business logic nahi; presentation se direct DB nahi;
+cross-module DB access nahi; secrets code mein nahi; unversioned public API nahi; unlimited
+requests / queries / retries / AI tokens nahi; external call bina timeout nahi; async handler mein
+blocking I/O nahi; heavy AI primary API workers mein nahi; logs mein sensitive data nahi; private
+storage public nahi; bina validation input nahi; bina authorization critical kaam nahi; bina
+idempotency critical async kaam nahi; bina automated verification production deploy nahi; bina
+recovery plan destructive migration nahi; bina monitoring critical infra nahi; bina restore test
+backup nahi; bina migration plan breaking API change nahi; premature microservices / sharding /
+Kubernetes nahi; bina wajah complexity nahi.
+
+---
+
+## 3. Suggestions (Claude, 2026-12-01) — architecture ko behtar banane ke liye
+
+Raaye: reference ke taur par 8/10, execution plan ke taur par 5/10 — kyunki priority / phases nahi.
+
+1. **Phases lagayein** (har item par Phase 1 / 2 / 3 label):
+   - Phase 1 (MVP, 0–6 mahine): FastAPI modular monolith, Postgres + PostGIS, Redis, S3 + CDN,
+     Next.js web (public + account + agent + admin ek app mein roles se), **ek** Flutter app,
+     managed auth, Sentry, GitHub Actions, ECS. Search shuru mein Postgres FTS + PostGIS bhi chal
+     sakta hai.
+   - Phase 2: OpenSearch, background workers, AI service, pgvector, product analytics, alag
+     Agent app.
+   - Phase 3 (sirf zaroorat par): Kafka, ClickHouse, Kubernetes, multi-region, alag services.
+   - Scale targets numbers mein likhein (listings, QPS, P95 latency) taake complexity ka jawaz ho.
+2. **Property domain modules jo missing hain:**
+   - Listing lifecycle: draft → review → live → expired / sold / rented, moderation queue.
+   - Trust & Safety: duplicate detection (image perceptual hash, address match), fake number /
+     fraud scoring, mulk ki verification (DLD permit / Trakheesi, REGA licence, Pakistan mein
+     society record / CNIC), agent KYC, reports aur bans.
+   - Agency feed import: XML / CSV feeds, USA ke liye RESO / MLS.
+   - Leads: call tracking numbers, WhatsApp click tracking, lead routing, attribution.
+   - Monetization: listing quota / credits, Featured / Hot inventory, subscriptions, VAT / GST
+     invoices.
+   - Maps: vector tiles (PostGIS + Martin / pg_tileserv), clustering; Plot Finder ke liye society
+     GIS.
+   - AVM (estimate) + Price Index: data sources, ML pipeline, accuracy tracking.
+   - Country rules: marla / kanal / sqm, saalana kiraya + cheques, currency, tax.
+3. **SEO alag section:** programmatic city / area / type pages, faceted URL canonical rules,
+   sitemap index sharding, ISR, structured data — traffic ka asal zariya.
+4. **Banane ke bajaye khareedein:** auth (Keycloak / Auth0 / Cognito), image transforms
+   (imgproxy / CDN), shuru mein managed observability (Grafana Cloud / Datadog).
+5. **Technical tazaad theek karein:** Celery asyncio-native nahi (Taskiq / arq ya sync workers);
+   RabbitMQ + Redis dono chahiye ya ek; FastAPI code-first OpenAPI vs "API-first" — ek chunein aur
+   OpenAPI snapshot CI mein check karein; Postgres source of truth, OpenSearch outbox / CDC
+   (Debezium) se sync.
+6. **Data residency:** KSA PDPL aur UAE PDPL — AWS UAE (me-central-1) aur KSA local option pehle
+   se plan karein.
+7. **Monorepo tooling:** uv workspaces, Turborepo / pnpm, Flutter ke liye melos, CI path filters.
+8. **Missing:** product analytics (PostHog / Amplitude) + A/B testing, news / guides ke liye
+   headless CMS, notification preferences / quiet hours / de-dup, local payment gateways
+   (JazzCash / Easypaisa / PayFast PK, Tap / PayTabs GCC, Stripe US).
+
+---
+
+## 4. Portals aur apps
+
+### Web portals (Next.js)
+| # | Portal | Kis ke liye | Kya hoga | Phase |
+|---|---|---|---|---|
+| 1 | **Basera website** | Buyers, renters, owners | Search + map, property pages, compare, Plot Finder, Price Index, calculators, estimate, agents, projects, market, news, AI search | 1 |
+| 2 | **My Account** (website ke andar) | Har user | Saved homes / searches, alerts, chat, tours, rental applications, settings, verification | 1 |
+| 3 | **My Properties / Owner dashboard** (website ke andar) | Owners, landlords | Free ads, ad management, leads, boost, Rental Manager (tenants, rent, maintenance), Coming soon | 1 |
+| 4 | **Agent / Agency portal (Basera Pro)** | Agents, agencies | Listings (bulk + feed import), leads CRM, team, credits, boosts, analytics, profile + reviews | 1 (website mein role se), 2 (alag app) |
+| 5 | **Developer portal** | Builders / developers | New projects, unit inventory, payment plans, construction updates, project leads | 2 |
+| 6 | **Admin / Ops portal** | Basera team | Listing verification, moderation, Trust & Safety, users / agents KYC, complaints, billing, content, feature flags | 1 (basic), 2 (poora) |
+| 7 | **Partner portal** | Banks, mortgage partners | Pre-approval leads, rates management, conversions | 3 |
+| 8 | **Help Centre + CMS** | Users / content team | FAQs, guides, news (legal, tax, construction) — headless CMS se | 1–2 |
+
+Internal tools (product nahi): Grafana / monitoring dashboards, analytics dashboards, API docs.
+
+### Mobile apps (Flutter, iOS + Android)
+| # | App | Kis ke liye | Phase |
+|---|---|---|---|
+| 1 | **Basera** | Buyers, renters, owners — search, map, saved, alerts, chat, tours, AI search, My Properties | 1 |
+| 2 | **Basera Pro** | Agents / agencies — leads, listings, photo upload, chat, tours calendar, call tracking | 2 (Phase 1 mein Basera app ka "agent mode") |
+
+### Backend
+- **Basera API** (FastAPI modular monolith) + **workers** — Phase 1
+- **Search indexer**, **AI service**, **notification / media services** — Phase 2 (zaroorat par
+  alag)
