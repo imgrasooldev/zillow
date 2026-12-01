@@ -5,7 +5,7 @@ from datetime import datetime
 from decimal import Decimal
 
 from sqlalchemy import CheckConstraint, DateTime, ForeignKey, Index, Numeric, String, Text
-from sqlalchemy.orm import Mapped, mapped_column
+from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.infrastructure.database.session import Base
 
@@ -42,3 +42,23 @@ class ListingModel(Base):
     reference: Mapped[str | None] = mapped_column(String(40))
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
     updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    photos: Mapped[list["ListingPhotoModel"]] = relationship(
+        cascade="all, delete-orphan",
+        lazy="selectin",
+        order_by="ListingPhotoModel.position",
+    )
+
+
+class ListingPhotoModel(Base):
+    __tablename__ = "listing_photos"
+
+    id: Mapped[uuid.UUID] = mapped_column(primary_key=True)
+    listing_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("listings.id", ondelete="CASCADE"), index=True
+    )
+    position: Mapped[int]
+    key: Mapped[str] = mapped_column(String(220))
+    thumb_key: Mapped[str] = mapped_column(String(220))
+    width: Mapped[int]
+    height: Mapped[int]
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))

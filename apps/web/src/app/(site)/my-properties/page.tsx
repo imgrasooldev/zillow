@@ -55,6 +55,12 @@ function Actions({ listing, back }: { listing: Listing; back: string }) {
       <Link className="btn sm line" href={`/listings/${listing.id}`}>
         View
       </Link>
+      <Link
+        className="btn sm line"
+        href={`/my-properties/photos/${listing.id}`}
+      >
+        Photos ({listing.photos.length})
+      </Link>
       {nextSteps(listing).map(([status, label]) => (
         <form key={status} action={listingStatusAction}>
           <input type="hidden" name="id" value={listing.id} />

@@ -70,6 +70,32 @@ export async function callApi<T>(
   }
 }
 
+/** Send a multipart form (photo uploads) to the API as the signed-in user. */
+export async function callApiForm<T>(
+  path: string,
+  form: FormData,
+  accessToken?: string,
+): Promise<BackendResult<T>> {
+  try {
+    const response = await fetch(new URL(`/api/v1${path}`, env.serverApiUrl), {
+      method: "POST",
+      headers: {
+        Accept: "application/json",
+        ...(accessToken ? { Authorization: `Bearer ${accessToken}` } : {}),
+      },
+      body: form,
+      cache: "no-store",
+      signal: AbortSignal.timeout(120_000),
+    });
+    const json: unknown = await response.json().catch(() => null);
+    if (!response.ok)
+      return { ok: false, problem: (json as Problem | null) ?? FALLBACK };
+    return { ok: true, data: json as T };
+  } catch {
+    return { ok: false, problem: FALLBACK };
+  }
+}
+
 export function callAuth<T>(
   path: string,
   init: Parameters<typeof callApi>[1] = {},

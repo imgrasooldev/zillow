@@ -5,7 +5,7 @@ import { Flag } from "@/components/ui/Flag";
 
 import type { Listing, ListingStatus } from "../types/listing";
 import { formatPrice } from "../utils/format";
-import { ListingArt } from "./ListingArt";
+import { ListingPicture } from "./ListingArt";
 
 export const STATUS_LABEL: Record<
   ListingStatus,
@@ -40,7 +40,7 @@ export function ListingCell({
       style={{ gap: 10 }}
     >
       <div className="x-li-im" style={{ width: 80, height: 56, flex: "none" }}>
-        <ListingArt listing={listing} uid={uid} />
+        <ListingPicture listing={listing} uid={uid} />
       </div>
       <div style={{ minWidth: 0 }}>
         <b>{listing.title}</b>

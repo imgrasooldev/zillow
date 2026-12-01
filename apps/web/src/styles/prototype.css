@@ -3118,6 +3118,48 @@ th.r {
   width: 15px;
   vertical-align: -3px;
 }
+/* web: galleries with fewer than five real photos, and the photo grid */
+.prop .gal.g1 {
+  grid-template-columns: 1fr;
+  grid-template-rows: 480px;
+}
+.prop .gal.g1 > .gp:first-child {
+  grid-row: auto;
+}
+.prop .gal.g2 {
+  grid-template-columns: 1fr 1fr;
+  grid-template-rows: 480px;
+}
+.prop .gal.g2 > .gp:first-child {
+  grid-row: auto;
+}
+.prop .gal.g3 {
+  grid-template-columns: 2fr 1fr;
+}
+.prop .gal.g4 {
+  grid-template-columns: 2fr 1fr 1fr;
+}
+.prop .gal.g4 > .gp:nth-child(4) {
+  grid-column: span 2;
+}
+.prop .gb a {
+  display: inline-flex;
+}
+.prop .pgrid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+.prop .pgrid a {
+  display: block;
+  height: 170px;
+  border-radius: 10px;
+  overflow: hidden;
+}
+.prop .pgrid .art {
+  width: 100%;
+  height: 100%;
+}
 /* property page on tablets and phones (not in the prototype) */
 @media (max-width: 1100px) {
   .prop .pp {
@@ -3223,5 +3265,52 @@ th.r {
   .prop .trust {
     flex-direction: column;
     align-items: flex-start;
+  }
+}
+
+/* phones: galleries with fewer than five real photos (not in the prototype) */
+@media (max-width: 640px) {
+  .prop .gal.g1,
+  .prop .gal.g2 {
+    grid-template-rows: 260px;
+  }
+  .prop .gal.g3,
+  .prop .gal.g4 {
+    grid-template-rows: 210px 110px;
+  }
+  .prop .gal.g4 > .gp:nth-child(4) {
+    display: none;
+  }
+  .prop .pgrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .prop .pgrid a {
+    height: 120px;
+  }
+}
+
+/* web: photo manager (My Properties → Photos) */
+.pmgr {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+.pmgr .im {
+  position: relative;
+  height: 140px;
+  border-radius: 10px;
+  overflow: hidden;
+  margin-bottom: 8px;
+}
+.pmgr .art {
+  width: 100%;
+  height: 100%;
+}
+.pmgr .x-st {
+  justify-content: flex-start;
+}
+@media (max-width: 640px) {
+  .pmgr {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }

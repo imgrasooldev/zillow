@@ -8,6 +8,14 @@ export type AreaUnit = "sqft" | "sqm" | "marla" | "kanal";
 export type ListingStatus =
   "draft" | "in_review" | "live" | "rejected" | "expired" | "sold" | "rented";
 
+export interface ListingPhoto {
+  id: string;
+  url: string;
+  thumb_url: string;
+  width: number;
+  height: number;
+}
+
 export interface Listing {
   id: string;
   country: CountryCode;
@@ -31,6 +39,7 @@ export interface Listing {
   longitude: number | null;
   description: string;
   reference: string | null;
+  photos: ListingPhoto[];
   created_at: string;
   updated_at: string;
 }

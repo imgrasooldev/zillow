@@ -5,6 +5,7 @@ from typing import Annotated, cast
 from fastapi import Depends, Request
 
 from app.core.dependencies.database import DbSession, SettingsDep
+from app.infrastructure.storage.object_storage import ObjectStorage
 from app.modules.properties.domain.repositories.listing_repository import ListingRepository
 from app.modules.properties.infrastructure.persistence.sql_repository import (
     SqlListingRepository,
@@ -19,4 +20,11 @@ def get_listing_repository(request: Request, session: DbSession) -> ListingRepos
 
 RepositoryDep = Annotated[ListingRepository, Depends(get_listing_repository)]
 
-__all__ = ["RepositoryDep", "SettingsDep", "get_listing_repository"]
+
+def get_object_storage(request: Request) -> ObjectStorage:
+    return cast(ObjectStorage, request.app.state.object_storage)
+
+
+StorageDep = Annotated[ObjectStorage, Depends(get_object_storage)]
+
+__all__ = ["RepositoryDep", "SettingsDep", "StorageDep", "get_listing_repository"]

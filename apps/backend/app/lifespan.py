@@ -3,12 +3,14 @@
 from collections.abc import AsyncGenerator
 from contextlib import asynccontextmanager
 from datetime import timedelta
+from pathlib import Path
 
 from fastapi import FastAPI
 
 from app.core.config.settings import Environment, get_settings
 from app.core.security.rate_limit import InMemoryRateLimiter
 from app.infrastructure.database.session import create_engine, create_session_factory
+from app.infrastructure.storage.object_storage import InMemoryStorage, LocalDiskStorage
 from app.modules.authentication.infrastructure.adapters.argon2_hasher import Argon2PasswordHasher
 from app.modules.authentication.infrastructure.adapters.jwt_tokens import JwtTokenService
 from app.modules.authentication.infrastructure.adapters.log_sms_sender import LogSmsSender
@@ -40,6 +42,11 @@ async def lifespan(app: FastAPI) -> AsyncGenerator[None]:
     )
     state.sms_sender = LogSmsSender()
     state.rate_limiter = InMemoryRateLimiter()
+    state.object_storage = (
+        InMemoryStorage(settings.media_base_url)
+        if settings.media_storage == "memory"
+        else LocalDiskStorage(Path(settings.media_root), settings.media_base_url)
+    )
 
     admin: tuple[str, str, str] | None = None
     if settings.bootstrap_admin_email and settings.bootstrap_admin_password:

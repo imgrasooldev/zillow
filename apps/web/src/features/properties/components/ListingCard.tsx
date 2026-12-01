@@ -4,7 +4,7 @@ import { Icon } from "@/components/ui/Icon";
 
 import type { Listing } from "../types/listing";
 import { formatPerUnit, formatPrice, formatSize } from "../utils/format";
-import { ListingArt } from "./ListingArt";
+import { ListingPicture } from "./ListingArt";
 
 /** Prototype listing card (`card()` in core/ui.js plus the Cobalt "Compare" tag). */
 export function ListingCard({
@@ -24,7 +24,7 @@ export function ListingCard({
     <Link className="cardlink" href={`/listings/${listing.id}`}>
       <div className="card">
         <div className="im">
-          <ListingArt listing={listing} uid={uid} />
+          <ListingPicture listing={listing} uid={uid} />
           <div className="bdgs" />
           <span className="hrt" title="Saving homes is coming soon">
             <Icon name="heart" />

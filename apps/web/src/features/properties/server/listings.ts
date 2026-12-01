@@ -2,7 +2,7 @@
  * Server-only listing calls made as the signed-in user (drafts, my ads, the review queue).
  * Public, cacheable reads stay in ../services/listings.ts.
  */
-import { callApi } from "@/features/auth/server/backend";
+import { callApi, callApiForm } from "@/features/auth/server/backend";
 import { getAccessToken } from "@/features/auth/server/session";
 
 import type { CountryCode, Listing, ListingStatus } from "../types/listing";
@@ -60,4 +60,29 @@ export async function changeListingStatus(id: string, status: ListingStatus) {
     body: { status },
     accessToken: await getAccessToken(),
   });
+}
+
+/** Forward photos (already shrunk in the browser) to the API, which cleans and stores them. */
+export async function uploadListingPhotos(id: string, files: File[]) {
+  const form = new FormData();
+  for (const file of files) form.append("photos", file, file.name);
+  return callApiForm<Listing>(
+    `/listings/${encodeURIComponent(id)}/photos`,
+    form,
+    await getAccessToken(),
+  );
+}
+
+export async function removeListingPhoto(id: string, photoId: string) {
+  return callApi<Listing>(
+    `/listings/${encodeURIComponent(id)}/photos/${encodeURIComponent(photoId)}`,
+    { method: "DELETE", accessToken: await getAccessToken(), forward: false },
+  );
+}
+
+export async function makeCoverPhoto(id: string, photoId: string) {
+  return callApi<Listing>(
+    `/listings/${encodeURIComponent(id)}/photos/${encodeURIComponent(photoId)}/cover`,
+    { accessToken: await getAccessToken(), forward: false },
+  );
 }

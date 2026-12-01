@@ -8,7 +8,7 @@ import { COUNTRY_CODES, DEFAULT_COUNTRY } from "@/features/country/country";
 import { getCountry } from "@/features/country/server";
 import {
   ArtSvg,
-  ListingArt,
+  ListingPicture,
 } from "@/features/properties/components/ListingArt";
 import { ListingCard } from "@/features/properties/components/ListingCard";
 import { MARKETS } from "@/features/properties/market";
@@ -597,7 +597,7 @@ async function Home() {
                   href={`/search?q=${encodeURIComponent(t.area)}`}
                 >
                   <div className="im">
-                    <ListingArt listing={t.first} uid={`n${i}`} />
+                    <ListingPicture listing={t.first} uid={`n${i}`} />
                     <span>#{i + 1} trending</span>
                   </div>
                   <div className="bd">

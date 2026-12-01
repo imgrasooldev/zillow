@@ -5,8 +5,11 @@ from dataclasses import dataclass, field
 from datetime import UTC, datetime
 from enum import StrEnum
 
-from app.core.exceptions.errors import PermissionDeniedError
-from app.modules.properties.domain.exceptions import InvalidStatusTransitionError
+from app.core.exceptions.errors import PermissionDeniedError, ValidationFailedError
+from app.modules.properties.domain.exceptions import (
+    InvalidStatusTransitionError,
+    PhotoNotFoundError,
+)
 from app.modules.properties.domain.value_objects.area import Area
 from app.shared.value_objects.money import Money
 
@@ -55,6 +58,7 @@ ALLOWED_TRANSITIONS: dict[ListingStatus, frozenset[ListingStatus]] = {
 
 
 MODERATOR_ONLY = frozenset({ListingStatus.Live, ListingStatus.Rejected})
+MAX_PHOTOS = 30
 
 
 @dataclass(frozen=True, slots=True)
@@ -69,6 +73,18 @@ class ListingStatusChanged:
 
 def _now() -> datetime:
     return datetime.now(UTC)
+
+
+@dataclass(slots=True)
+class ListingPhoto:
+    """One processed photo. `key` / `thumb_key` point into object storage."""
+
+    key: str
+    thumb_key: str
+    width: int
+    height: int
+    id: uuid.UUID = field(default_factory=uuid.uuid4)
+    created_at: datetime = field(default_factory=_now)
 
 
 @dataclass(slots=True)
@@ -94,6 +110,8 @@ class Listing:
     status: ListingStatus = ListingStatus.Draft
     created_at: datetime = field(default_factory=_now)
     updated_at: datetime = field(default_factory=_now)
+    photos: list[ListingPhoto] = field(default_factory=list[ListingPhoto])
+    """In display order; the first one is the cover."""
     events: list[ListingStatusChanged] = field(default_factory=list[ListingStatusChanged])
 
     def __post_init__(self) -> None:
@@ -101,6 +119,29 @@ class Listing:
             raise ValueError("Bedrooms and bathrooms cannot be negative")
         if self.property_type is PropertyType.Plot and (self.bedrooms or self.bathrooms):
             raise ValueError("A plot cannot have bedrooms or bathrooms")
+
+    def ensure_can_edit(self, *, actor_id: uuid.UUID, is_admin: bool) -> None:
+        if not is_admin and self.owner_id != actor_id:
+            raise PermissionDeniedError("You can only change your own listings.")
+
+    def add_photos(self, photos: list[ListingPhoto]) -> None:
+        if len(self.photos) + len(photos) > MAX_PHOTOS:
+            raise ValidationFailedError(
+                f"A listing can have up to {MAX_PHOTOS} photos.", field="photos"
+            )
+        self.photos.extend(photos)
+        self.updated_at = _now()
+
+    def remove_photo(self, photo_id: uuid.UUID) -> ListingPhoto:
+        for i, photo in enumerate(self.photos):
+            if photo.id == photo_id:
+                self.updated_at = _now()
+                return self.photos.pop(i)
+        raise PhotoNotFoundError(f"No photo with id {photo_id}.")
+
+    def make_cover(self, photo_id: uuid.UUID) -> None:
+        photo = self.remove_photo(photo_id)
+        self.photos.insert(0, photo)
 
     def ensure_can_change_status(
         self, new_status: ListingStatus, *, actor_id: uuid.UUID, is_admin: bool

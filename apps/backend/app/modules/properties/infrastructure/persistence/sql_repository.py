@@ -8,6 +8,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.modules.properties.domain.entities.listing import (
     CountryCode,
     Listing,
+    ListingPhoto,
     ListingStatus,
     PropertyType,
     Purpose,
@@ -18,7 +19,10 @@ from app.modules.properties.domain.repositories.listing_repository import (
 )
 from app.modules.properties.domain.value_objects.area import Area, AreaUnit
 from app.modules.properties.infrastructure.persistence.memory_repository import to_cursor
-from app.modules.properties.infrastructure.persistence.models import ListingModel
+from app.modules.properties.infrastructure.persistence.models import (
+    ListingModel,
+    ListingPhotoModel,
+)
 from app.shared.pagination.cursor import Cursor, Page
 from app.shared.value_objects.money import Currency, Money
 
@@ -42,6 +46,17 @@ def to_entity(row: ListingModel) -> Listing:
         owner_id=row.owner_id,
         description=row.description or "",
         reference=row.reference,
+        photos=[
+            ListingPhoto(
+                id=p.id,
+                key=p.key,
+                thumb_key=p.thumb_key,
+                width=p.width,
+                height=p.height,
+                created_at=p.created_at,
+            )
+            for p in row.photos
+        ],
         created_at=row.created_at,
         updated_at=row.updated_at,
     )
@@ -68,6 +83,19 @@ def to_row(listing: Listing) -> ListingModel:
         owner_id=listing.owner_id,
         description=listing.description,
         reference=listing.reference,
+        photos=[
+            ListingPhotoModel(
+                id=p.id,
+                listing_id=listing.id,
+                position=i,
+                key=p.key,
+                thumb_key=p.thumb_key,
+                width=p.width,
+                height=p.height,
+                created_at=p.created_at,
+            )
+            for i, p in enumerate(listing.photos)
+        ],
         created_at=listing.created_at,
         updated_at=listing.updated_at,
     )

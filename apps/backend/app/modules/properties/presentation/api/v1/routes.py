@@ -4,13 +4,18 @@ import uuid
 from decimal import Decimal
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, Query, status
+from fastapi import APIRouter, Depends, File, Query, UploadFile, status
 
+from app.core.exceptions.errors import ValidationFailedError
 from app.modules.authentication.public import CurrentUser, OptionalUser, require_roles
 from app.modules.properties.application.commands.listing_commands import (
+    AddListingPhotos,
     ChangeListingStatus,
     CreateListing,
     CreateListingCommand,
+    MakeCoverPhoto,
+    PhotoUpload,
+    RemoveListingPhoto,
 )
 from app.modules.properties.application.queries.listing_queries import GetListing, SearchListings
 from app.modules.properties.domain.entities.listing import (
@@ -24,13 +29,18 @@ from app.modules.properties.domain.repositories.listing_repository import (
     ListingFilters,
     ListingSort,
 )
+from app.modules.properties.infrastructure.images import process_photo
 from app.modules.properties.presentation.api.v1.schemas import (
     ChangeStatusRequest,
     CreateListingRequest,
     ListingPageResponse,
     ListingResponse,
 )
-from app.modules.properties.presentation.dependencies import RepositoryDep, SettingsDep
+from app.modules.properties.presentation.dependencies import (
+    RepositoryDep,
+    SettingsDep,
+    StorageDep,
+)
 from app.modules.users.public import Role, User
 
 router = APIRouter(prefix="/listings", tags=["Listings"])
@@ -132,3 +142,71 @@ async def change_status(
         listing_id, body.status, actor_id=user.id, is_admin=user.has_any_role(Role.Admin)
     )
     return ListingResponse.from_entity(listing)
+
+
+async def _read_limited(upload: UploadFile, max_bytes: int) -> bytes:
+    data = await upload.read(max_bytes + 1)
+    if len(data) > max_bytes:
+        raise ValidationFailedError(
+            f"Each photo must be under {max_bytes // (1024 * 1024)} MB.", field="photos"
+        )
+    return data
+
+
+@router.post(
+    "/{listing_id}/photos",
+    response_model=ListingResponse,
+    summary="Add photos to a listing (poster or admin). JPEG, PNG or WebP.",
+)
+async def add_photos(
+    listing_id: uuid.UUID,
+    repository: RepositoryDep,
+    storage: StorageDep,
+    settings: SettingsDep,
+    user: CurrentUser,
+    photos: Annotated[list[UploadFile], File(description="One or more photos")],
+) -> ListingResponse:
+    if len(photos) > 30:
+        raise ValidationFailedError("Upload up to 30 photos at a time.", field="photos")
+    max_bytes = settings.max_photo_mb * 1024 * 1024
+    uploads = [PhotoUpload(await _read_limited(p, max_bytes)) for p in photos]
+    listing = await AddListingPhotos(repository, storage, process_photo)(
+        listing_id, uploads, actor_id=user.id, is_admin=user.has_any_role(Role.Admin)
+    )
+    return ListingResponse.from_entity(listing, storage.url)
+
+
+@router.delete(
+    "/{listing_id}/photos/{photo_id}",
+    response_model=ListingResponse,
+    summary="Remove one photo (poster or admin)",
+)
+async def remove_photo(
+    listing_id: uuid.UUID,
+    photo_id: uuid.UUID,
+    repository: RepositoryDep,
+    storage: StorageDep,
+    user: CurrentUser,
+) -> ListingResponse:
+    listing = await RemoveListingPhoto(repository, storage)(
+        listing_id, photo_id, actor_id=user.id, is_admin=user.has_any_role(Role.Admin)
+    )
+    return ListingResponse.from_entity(listing, storage.url)
+
+
+@router.post(
+    "/{listing_id}/photos/{photo_id}/cover",
+    response_model=ListingResponse,
+    summary="Make this photo the cover (poster or admin)",
+)
+async def make_cover(
+    listing_id: uuid.UUID,
+    photo_id: uuid.UUID,
+    repository: RepositoryDep,
+    storage: StorageDep,
+    user: CurrentUser,
+) -> ListingResponse:
+    listing = await MakeCoverPhoto(repository)(
+        listing_id, photo_id, actor_id=user.id, is_admin=user.has_any_role(Role.Admin)
+    )
+    return ListingResponse.from_entity(listing, storage.url)

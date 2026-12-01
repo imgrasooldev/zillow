@@ -1,7 +1,10 @@
 """Basera API entry point: `uvicorn app.main:app`."""
 
+from pathlib import Path
+
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.staticfiles import StaticFiles
 
 from app.api.health.routes import router as health_router
 from app.api.v1.router import api_v1
@@ -38,6 +41,11 @@ def create_app() -> FastAPI:
     register_exception_handlers(app)
     app.include_router(health_router)
     app.include_router(api_v1, prefix=settings.api_prefix)
+    if settings.media_storage == "local" and not settings.is_production:
+        # Development only: in production photos are served by the CDN, not the API.
+        media = Path(settings.media_root)
+        media.mkdir(parents=True, exist_ok=True)
+        app.mount("/media", StaticFiles(directory=media), name="media")
     return app
 
 

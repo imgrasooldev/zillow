@@ -34,3 +34,6 @@ build/
 
 # Tools
 .vercel/
+
+# Uploaded photos in development (BASERA_MEDIA_STORAGE=local)
+.media/

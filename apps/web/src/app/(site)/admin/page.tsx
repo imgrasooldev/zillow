@@ -97,7 +97,13 @@ async function Admin({ searchParams }: { searchParams: Promise<Params> }) {
                   })}
                 </td>
                 <td>
-                  {REFERENCE[l.country]}{" "}
+                  Photos{" "}
+                  <span
+                    className={`x-pill ${l.photos.length >= 5 ? "ok" : "w"}`}
+                  >
+                    {l.photos.length}
+                  </span>{" "}
+                  · {REFERENCE[l.country]}{" "}
                   {l.reference ? (
                     <span className="x-pill ok">{l.reference}</span>
                   ) : (

@@ -7,8 +7,8 @@ import { Icon, type IconName } from "@/components/ui/Icon";
 import { useHydrated } from "@/features/auth/components/useHydrated";
 import type { FormState } from "@/features/auth/types";
 
-import { ArtSvg } from "./ListingArt";
 import { ListingCard } from "./ListingCard";
+import { PhotoPicker } from "./PhotoPicker";
 import type { MarketInfo } from "../market";
 import { postAdAction } from "../server/actions";
 import type {
@@ -159,6 +159,7 @@ export function SellForm({
       longitude: null,
       description: "",
       reference: null,
+      photos: [],
       created_at: new Date(0).toISOString(),
       updated_at: new Date(0).toISOString(),
     };
@@ -461,29 +462,7 @@ export function SellForm({
             <h2 style={{ fontSize: 26, marginBottom: 14 }}>
               Add photos and a tour
             </h2>
-            <div className="x-up off" aria-disabled="true">
-              <Icon name="plus" />
-              <b>Photo upload is coming soon</b>
-              For now your ad shows a drawing of the home. You can add photos
-              later.
-            </div>
-            <div className="x-thumbs">
-              {[0, 1, 2, 3, 4].map((k) => (
-                <div key={k}>
-                  <ArtSvg
-                    seed={k * 7 + 3}
-                    kind={
-                      plot
-                        ? "Plot"
-                        : kind === "apartment"
-                          ? "Apartment"
-                          : "House"
-                    }
-                    uid={`sell${k}`}
-                  />
-                </div>
-              ))}
-            </div>
+            <PhotoPicker />
             <div className="x-g2" style={{ marginTop: 16 }}>
               <div className="x-k">
                 <Icon name="cube" />

@@ -12,6 +12,7 @@ os.environ["BASERA_STORAGE"] = "memory"
 os.environ["BASERA_SEED_DEMO_DATA"] = "true"
 os.environ["BASERA_ENVIRONMENT"] = "testing"
 os.environ["BASERA_EXPOSE_OTP_IN_RESPONSE"] = "true"
+os.environ["BASERA_MEDIA_STORAGE"] = "memory"
 
 from app.core.config.settings import get_settings
 from app.main import create_app

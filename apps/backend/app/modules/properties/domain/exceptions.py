@@ -9,3 +9,7 @@ class ListingNotFoundError(NotFoundError):
 
 class InvalidStatusTransitionError(ConflictError):
     title = "Status change not allowed"
+
+
+class PhotoNotFoundError(NotFoundError):
+    title = "Photo not found"

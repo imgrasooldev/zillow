@@ -55,6 +55,12 @@ class Settings(BaseSettings):
     """If both are set, this account is created (or promoted) as an admin at startup."""
     bootstrap_admin_name: str = "Basera admin"
 
+    media_storage: Literal["local", "memory"] = "local"
+    """Where uploaded photos go. S3 + CDN comes later behind the same interface."""
+    media_root: str = ".media"
+    media_base_url: str = "http://localhost:8000/media"
+    max_photo_mb: int = Field(default=12, ge=1, le=50)
+
     @model_validator(mode="after")
     def _require_real_secrets(self) -> "Settings":
         if self.environment in {Environment.Staging, Environment.Production}:

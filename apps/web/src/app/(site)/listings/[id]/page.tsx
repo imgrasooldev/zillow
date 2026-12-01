@@ -4,7 +4,10 @@ import { Suspense, type CSSProperties } from "react";
 
 import { COUNTRY_INFO } from "@/components/ui/Flag";
 import { Icon, type IconName } from "@/components/ui/Icon";
-import { ListingArt } from "@/features/properties/components/ListingArt";
+import {
+  ListingArt,
+  ListingPicture,
+} from "@/features/properties/components/ListingArt";
 import { ListingCard } from "@/features/properties/components/ListingCard";
 import { PropertyActions } from "@/features/properties/components/PropertyActions";
 import { TourBox } from "@/features/properties/components/TourBox";
@@ -188,6 +191,7 @@ async function ListingDetail({
   const perUnit = formatPerUnit(l);
   const cost = sale ? monthlyCost(l) : null;
   const days = daysListed(l, now);
+  const photoCount = l.photos.length;
   const listedOn = new Date(l.created_at).toLocaleDateString("en-GB", {
     day: "2-digit",
     month: "short",
@@ -248,24 +252,43 @@ async function ListingDetail({
           </Link>
         </p>
       )}
-      <div className="gal">
-        {GALLERY.map((o, i) => (
-          <div className="gp" key={i}>
-            <ListingArt
-              listing={l}
-              uid={`g${i}`}
-              night={o.night}
-              viewBox={o.vb}
-            />
-          </div>
-        ))}
+      <div className={photoCount ? `gal g${Math.min(photoCount, 5)}` : "gal"}>
+        {photoCount
+          ? l.photos.slice(0, 5).map((p, i) => (
+              <div className="gp" key={p.id}>
+                <ListingPicture
+                  listing={l}
+                  uid={`g${i}`}
+                  index={i}
+                  full={i === 0}
+                />
+              </div>
+            ))
+          : GALLERY.map((o, i) => (
+              <div className="gp" key={i}>
+                <ListingArt
+                  listing={l}
+                  uid={`g${i}`}
+                  night={o.night}
+                  viewBox={o.vb}
+                />
+              </div>
+            ))}
         <div className="gb">
-          {MEDIA.map(([icon, label]) => (
+          {MEDIA.slice(0, photoCount ? 4 : 5).map(([icon, label]) => (
             <span key={label} title="Coming soon">
               <Icon name={icon} />
               {label}
             </span>
           ))}
+          {photoCount > 0 && (
+            <a href="#photos">
+              <span>
+                <Icon name="grid" />
+                See all {photoCount} {photoCount === 1 ? "photo" : "photos"}
+              </span>
+            </a>
+          )}
         </div>
       </div>
 
@@ -345,6 +368,19 @@ async function ListingDetail({
               <span className="chip">{formatSize(l)}</span>
             </div>
           </section>
+
+          {photoCount > 0 && (
+            <section className="blk" id="photos">
+              <h2>Photos</h2>
+              <div className="pgrid">
+                {l.photos.map((p, i) => (
+                  <a key={p.id} href={p.url} target="_blank" rel="noopener">
+                    <ListingPicture listing={l} uid={`p${i}`} index={i} />
+                  </a>
+                ))}
+              </div>
+            </section>
+          )}
 
           <section className="blk" id="facts">
             <h2>Facts and features</h2>

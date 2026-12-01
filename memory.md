@@ -70,8 +70,15 @@ Last updated: 2026-12-02
   `reference` (permit / plot no.), migration 0003. Pehla admin: `BASERA_BOOTSTRAP_ADMIN_EMAIL` +
   `BASERA_BOOTSTRAP_ADMIN_PASSWORD` (startup par banta / promote hota hai). Photo upload, boost
   plans, leads abhi "coming soon".
+- **Photo upload (2026-12-02):** browser photo ko 2000px JPEG tak chhota karta hai (`PhotoPicker`),
+  API (`POST /listings/{id}/photos`, `DELETE .../{photo_id}`, `POST .../{photo_id}/cover`) Pillow
+  se check karke WebP + thumbnail (640px) banati hai aur EXIF / GPS hata deti hai. Storage port
+  `ObjectStorage` (`app/infrastructure/storage`): abhi `LocalDiskStorage` (`.media/`, dev mein
+  API `/media` serve karti hai), aage S3 + CDN isi port par. Table `listing_photos`, migration
+  0004. Cards, gallery, search map, tables mein asal photo (warna drawing). Photos manage:
+  `/my-properties/photos/[id]`. Next config: server action / proxy body limit 40mb.
 - Baqi: account page ditto nahi; agent licence aur newsletter fields (backend mein nahi).
-  Agla kaam: photo upload, saved homes / alerts, account page, Redis rate limiter,
+  Agla kaam: S3 storage, saved homes / alerts, account page, Redis rate limiter,
   SMS provider, pehla admin banane ki command, agents / agencies aur leads.
 
 ---

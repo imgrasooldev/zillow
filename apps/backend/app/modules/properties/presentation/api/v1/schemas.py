@@ -1,11 +1,13 @@
 """Request and response models for the listings API (the public contract)."""
 
 import uuid
+from collections.abc import Callable
 from datetime import datetime
 from decimal import Decimal
 
 from pydantic import BaseModel, ConfigDict, Field
 
+from app.core.config.settings import get_settings
 from app.modules.properties.domain.entities.listing import (
     CountryCode,
     Listing,
@@ -54,6 +56,14 @@ class SizeOut(BaseModel):
     marla: str
 
 
+class PhotoOut(BaseModel):
+    id: uuid.UUID
+    url: str
+    thumb_url: str
+    width: int
+    height: int
+
+
 class ListingResponse(BaseModel):
     id: uuid.UUID
     country: CountryCode
@@ -71,11 +81,16 @@ class ListingResponse(BaseModel):
     longitude: float | None
     description: str
     reference: str | None
+    photos: list[PhotoOut]
     created_at: datetime
     updated_at: datetime
 
     @classmethod
-    def from_entity(cls, listing: Listing) -> "ListingResponse":
+    def from_entity(
+        cls, listing: Listing, media_url: Callable[[str], str] | None = None
+    ) -> "ListingResponse":
+        """`media_url` turns a storage key into a public URL (defaults to settings)."""
+        to_url = media_url or _settings_media_url
         size = listing.size
         return cls(
             id=listing.id,
@@ -100,9 +115,23 @@ class ListingResponse(BaseModel):
             longitude=listing.longitude,
             description=listing.description,
             reference=listing.reference,
+            photos=[
+                PhotoOut(
+                    id=p.id,
+                    url=to_url(p.key),
+                    thumb_url=to_url(p.thumb_key),
+                    width=p.width,
+                    height=p.height,
+                )
+                for p in listing.photos
+            ],
             created_at=listing.created_at,
             updated_at=listing.updated_at,
         )
+
+
+def _settings_media_url(key: str) -> str:
+    return f"{get_settings().media_base_url.rstrip('/')}/{key}"
 
 
 class ListingPageResponse(BaseModel):

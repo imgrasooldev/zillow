@@ -5,7 +5,7 @@ import { COUNTRY_INFO } from "@/components/ui/Flag";
 import { Icon, type IconName } from "@/components/ui/Icon";
 import { getCountry } from "@/features/country/server";
 import { AutoSubmitForm } from "@/features/properties/components/AutoSubmitForm";
-import { ListingArt } from "@/features/properties/components/ListingArt";
+import { ListingPicture } from "@/features/properties/components/ListingArt";
 import { ListingCard } from "@/features/properties/components/ListingCard";
 import {
   SearchMap,
@@ -161,7 +161,7 @@ function MapPanel({
             }}
           >
             <div className="im">
-              <ListingArt listing={active} uid="pop" />
+              <ListingPicture listing={active} uid="pop" />
             </div>
             <div className="b">
               <b>{formatPrice(active)}</b>

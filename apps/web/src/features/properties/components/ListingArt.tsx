@@ -62,3 +62,40 @@ export function ListingArt({
     />
   );
 }
+
+/**
+ * The listing's own photo when it has one (thumbnail by default), otherwise the drawing.
+ * Photos come from our storage / CDN as WebP, already resized, so a plain <img> is enough.
+ */
+export function ListingPicture({
+  listing,
+  uid,
+  index = 0,
+  full = false,
+  night,
+  viewBox,
+}: {
+  listing: Pick<Listing, "id" | "property_type" | "photos" | "title">;
+  uid: string;
+  index?: number;
+  full?: boolean;
+  night?: boolean;
+  viewBox?: string;
+}) {
+  const photo = listing.photos?.[index];
+  if (photo) {
+    return (
+      // eslint-disable-next-line @next/next/no-img-element -- pre-sized WebP from our media storage
+      <img
+        className="art"
+        src={full ? photo.url : photo.thumb_url}
+        alt={index === 0 ? listing.title : ""}
+        loading={full ? "eager" : "lazy"}
+        decoding="async"
+      />
+    );
+  }
+  return (
+    <ListingArt listing={listing} uid={uid} night={night} viewBox={viewBox} />
+  );
+}
