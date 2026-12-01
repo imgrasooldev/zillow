@@ -38,8 +38,12 @@ export async function endSession(): Promise<void> {
  * The signed-in user, or null. Reads cookies, so callers must sit inside <Suspense>.
  * The proxy refreshes an expired access token before the page renders.
  */
+export async function getAccessToken(): Promise<string | undefined> {
+  return (await cookies()).get(ACCESS_COOKIE)?.value;
+}
+
 export async function getCurrentUser(): Promise<AuthUser | null> {
-  const token = (await cookies()).get(ACCESS_COOKIE)?.value;
+  const token = await getAccessToken();
   if (!token) return null;
   const result = await authApi.me(token);
   return result.ok ? result.data : null;

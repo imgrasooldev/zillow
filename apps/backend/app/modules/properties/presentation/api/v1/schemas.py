@@ -32,6 +32,8 @@ class CreateListingRequest(BaseModel):
     bathrooms: int = Field(default=0, ge=0, le=50)
     latitude: float | None = Field(default=None, ge=-90, le=90)
     longitude: float | None = Field(default=None, ge=-180, le=180)
+    description: str = Field(default="", max_length=4000)
+    reference: str | None = Field(default=None, max_length=40)
 
 
 class ChangeStatusRequest(BaseModel):
@@ -67,6 +69,8 @@ class ListingResponse(BaseModel):
     bathrooms: int
     latitude: float | None
     longitude: float | None
+    description: str
+    reference: str | None
     created_at: datetime
     updated_at: datetime
 
@@ -94,6 +98,8 @@ class ListingResponse(BaseModel):
             bathrooms=listing.bathrooms,
             latitude=listing.latitude,
             longitude=listing.longitude,
+            description=listing.description,
+            reference=listing.reference,
             created_at=listing.created_at,
             updated_at=listing.updated_at,
         )

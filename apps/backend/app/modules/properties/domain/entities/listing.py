@@ -87,6 +87,9 @@ class Listing:
     longitude: float | None = None
     owner_id: uuid.UUID | None = None
     """The user who posted it (owner or agent). None only for imported or demo data."""
+    description: str = ""
+    reference: str | None = None
+    """Permit / licence / plot number the poster gives (DLD, REGA, society plot no.)."""
     id: uuid.UUID = field(default_factory=uuid.uuid4)
     status: ListingStatus = ListingStatus.Draft
     created_at: datetime = field(default_factory=_now)

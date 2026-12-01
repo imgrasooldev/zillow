@@ -2,7 +2,7 @@
 
 import uuid
 
-from app.modules.properties.domain.entities.listing import Listing
+from app.modules.properties.domain.entities.listing import CountryCode, Listing, ListingStatus
 from app.modules.properties.domain.repositories.listing_repository import (
     ListingFilters,
     ListingSort,
@@ -57,6 +57,20 @@ class InMemoryListingRepository:
         page, more = rows[:limit], len(rows) > limit
         next_cursor = to_cursor(page[-1], filters.sort) if more and page else None
         return Page(page, next_cursor)
+
+    async def by_owner(self, owner_id: uuid.UUID, limit: int) -> list[Listing]:
+        rows = [x for x in self._items.values() if x.owner_id == owner_id]
+        return sorted(rows, key=lambda x: (x.created_at, x.id), reverse=True)[:limit]
+
+    async def by_status(
+        self, status: ListingStatus, country: CountryCode | None, limit: int
+    ) -> list[Listing]:
+        rows = [
+            x
+            for x in self._items.values()
+            if x.status is status and (country is None or x.country is country)
+        ]
+        return sorted(rows, key=lambda x: (x.updated_at, x.id))[:limit]
 
 
 def to_cursor(last: Listing, sort: ListingSort) -> str:

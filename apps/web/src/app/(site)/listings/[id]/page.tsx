@@ -9,10 +9,9 @@ import { ListingCard } from "@/features/properties/components/ListingCard";
 import { PropertyActions } from "@/features/properties/components/PropertyActions";
 import { TourBox } from "@/features/properties/components/TourBox";
 import { MARKETS } from "@/features/properties/market";
-import {
-  getListing,
-  searchListings,
-} from "@/features/properties/services/listings";
+import { StatusPill } from "@/features/properties/components/ListingTable";
+import { getListingAsViewer } from "@/features/properties/server/listings";
+import { searchListings } from "@/features/properties/services/listings";
 import type { CountryCode, Listing } from "@/features/properties/types/listing";
 import {
   daysListed,
@@ -48,17 +47,12 @@ const MEDIA: [IconName, string][] = [
 ];
 
 async function load(id: string) {
-  let listing: Listing;
-  try {
-    listing = await getListing(id);
-  } catch (e) {
-    if (
-      e instanceof ApiError &&
-      (e.problem.status === 404 || e.problem.status === 422)
-    )
-      notFound();
-    throw e;
+  const result = await getListingAsViewer(id);
+  if (!result.ok) {
+    if ([404, 422].includes(result.problem.status)) notFound();
+    throw new ApiError(result.problem);
   }
+  const listing = result.data;
   let similar: Listing[] = [];
   try {
     const page = await searchListings({
@@ -245,6 +239,15 @@ async function ListingDetail({
         ›<span>{l.title}</span>
       </div>
 
+      {l.status !== "live" && (
+        <p className="x-note" role="status" style={{ marginTop: 0 }}>
+          <StatusPill status={l.status} /> Only you and the Basera team can see
+          this ad until it is live.{" "}
+          <Link href="/my-properties?tab=listings" style={{ fontWeight: 800 }}>
+            My Properties
+          </Link>
+        </p>
+      )}
       <div className="gal">
         {GALLERY.map((o, i) => (
           <div className="gp" key={i}>

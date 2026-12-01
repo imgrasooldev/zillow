@@ -50,6 +50,11 @@ class Settings(BaseSettings):
     expose_otp_in_response: bool = False
     """Development only: return the OTP in the API response instead of sending an SMS."""
 
+    bootstrap_admin_email: str | None = None
+    bootstrap_admin_password: SecretStr | None = None
+    """If both are set, this account is created (or promoted) as an admin at startup."""
+    bootstrap_admin_name: str = "Basera admin"
+
     @model_validator(mode="after")
     def _require_real_secrets(self) -> "Settings":
         if self.environment in {Environment.Staging, Environment.Production}:

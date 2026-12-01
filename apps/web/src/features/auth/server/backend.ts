@@ -34,10 +34,11 @@ async function clientHeaders(): Promise<Record<string, string>> {
   }
 }
 
-export async function callAuth<T>(
+/** Call any Basera API path (under /api/v1) from the server, optionally as the signed-in user. */
+export async function callApi<T>(
   path: string,
   init: {
-    method?: "GET" | "POST";
+    method?: "GET" | "POST" | "PATCH" | "DELETE";
     body?: unknown;
     accessToken?: string;
     forward?: boolean;
@@ -52,16 +53,13 @@ export async function callAuth<T>(
   if (init.accessToken)
     requestHeaders.Authorization = `Bearer ${init.accessToken}`;
   try {
-    const response = await fetch(
-      new URL(`/api/v1/auth${path}`, env.serverApiUrl),
-      {
-        method: init.method ?? "POST",
-        headers: requestHeaders,
-        body: init.body === undefined ? undefined : JSON.stringify(init.body),
-        cache: "no-store",
-        signal: AbortSignal.timeout(env.apiTimeoutMs),
-      },
-    );
+    const response = await fetch(new URL(`/api/v1${path}`, env.serverApiUrl), {
+      method: init.method ?? "POST",
+      headers: requestHeaders,
+      body: init.body === undefined ? undefined : JSON.stringify(init.body),
+      cache: "no-store",
+      signal: AbortSignal.timeout(env.apiTimeoutMs),
+    });
     if (response.status === 204) return { ok: true, data: undefined as T };
     const json: unknown = await response.json().catch(() => null);
     if (!response.ok)
@@ -70,6 +68,13 @@ export async function callAuth<T>(
   } catch {
     return { ok: false, problem: FALLBACK };
   }
+}
+
+export function callAuth<T>(
+  path: string,
+  init: Parameters<typeof callApi>[1] = {},
+): Promise<BackendResult<T>> {
+  return callApi<T>(`/auth${path}`, init);
 }
 
 export const authApi = {

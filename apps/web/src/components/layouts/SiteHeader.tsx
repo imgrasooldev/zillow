@@ -19,7 +19,7 @@ const UTIL: [IconName, string, string][] = [
   ["search", "My Searches", "/account/searches"],
   ["heart", "Favorites", "/account/saved"],
   ["chat", "Chats", "/account/messages"],
-  ["doc", "My Ads", "/account/listings"],
+  ["doc", "My Ads", "/my-properties?tab=listings"],
   ["cal", "Tours", "/account/tours"],
 ];
 

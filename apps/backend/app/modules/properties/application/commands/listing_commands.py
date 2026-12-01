@@ -40,6 +40,8 @@ class CreateListingCommand:
     latitude: float | None = None
     longitude: float | None = None
     owner_id: uuid.UUID | None = None
+    description: str = ""
+    reference: str | None = None
 
 
 class CreateListing:
@@ -63,6 +65,8 @@ class CreateListing:
             latitude=command.latitude,
             longitude=command.longitude,
             owner_id=command.owner_id,
+            description=command.description.strip(),
+            reference=(command.reference or "").strip() or None,
         )
         await self.repository.add(listing)
         return listing

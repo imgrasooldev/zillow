@@ -9,6 +9,7 @@ from typing import Protocol
 from app.modules.properties.domain.entities.listing import (
     CountryCode,
     Listing,
+    ListingStatus,
     PropertyType,
     Purpose,
 )
@@ -44,3 +45,13 @@ class ListingRepository(Protocol):
     async def search(
         self, filters: ListingFilters, cursor: Cursor | None, limit: int
     ) -> Page[Listing]: ...
+
+    async def by_owner(self, owner_id: uuid.UUID, limit: int) -> list[Listing]:
+        """Every listing a user posted, newest first, whatever its status."""
+        ...
+
+    async def by_status(
+        self, status: ListingStatus, country: CountryCode | None, limit: int
+    ) -> list[Listing]:
+        """Listings in one status, oldest first (the review queue)."""
+        ...

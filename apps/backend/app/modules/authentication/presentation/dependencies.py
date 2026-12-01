@@ -69,6 +69,21 @@ async def get_current_user(
 CurrentUser = Annotated[User, Depends(get_current_user)]
 
 
+async def get_optional_user(
+    request: Request,
+    users: UserRepositoryDep,
+    credentials: Annotated[HTTPAuthorizationCredentials | None, Depends(bearer)],
+) -> User | None:
+    """The signed-in user, or None for visitors (a bad or expired token also gives None)."""
+    try:
+        return await get_current_user(request, users, credentials)
+    except AuthenticationError:
+        return None
+
+
+OptionalUser = Annotated[User | None, Depends(get_optional_user)]
+
+
 def require_roles(*roles: Role) -> Callable[[User], Coroutine[Any, Any, User]]:
     """Dependency factory: the signed-in user must have at least one of `roles`."""
 

@@ -40,6 +40,8 @@ def to_entity(row: ListingModel) -> Listing:
         latitude=row.latitude,
         longitude=row.longitude,
         owner_id=row.owner_id,
+        description=row.description or "",
+        reference=row.reference,
         created_at=row.created_at,
         updated_at=row.updated_at,
     )
@@ -64,6 +66,8 @@ def to_row(listing: Listing) -> ListingModel:
         latitude=listing.latitude,
         longitude=listing.longitude,
         owner_id=listing.owner_id,
+        description=listing.description,
+        reference=listing.reference,
         created_at=listing.created_at,
         updated_at=listing.updated_at,
     )
@@ -131,3 +135,21 @@ class SqlListingRepository:
         more = len(rows) > limit
         next_cursor = to_cursor(items[-1], filters.sort) if more else None
         return Page(items, next_cursor)
+
+    async def by_owner(self, owner_id: uuid.UUID, limit: int) -> list[Listing]:
+        query = (
+            select(ListingModel)
+            .where(ListingModel.owner_id == owner_id)
+            .order_by(ListingModel.created_at.desc(), ListingModel.id.desc())
+            .limit(limit)
+        )
+        return [to_entity(r) for r in (await self.session.scalars(query)).all()]
+
+    async def by_status(
+        self, status: ListingStatus, country: CountryCode | None, limit: int
+    ) -> list[Listing]:
+        query = select(ListingModel).where(ListingModel.status == status.value)
+        if country is not None:
+            query = query.where(ListingModel.country == country.value)
+        query = query.order_by(ListingModel.updated_at.asc(), ListingModel.id.asc()).limit(limit)
+        return [to_entity(r) for r in (await self.session.scalars(query)).all()]

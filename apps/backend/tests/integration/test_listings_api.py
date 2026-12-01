@@ -95,13 +95,45 @@ async def test_invalid_input_is_422_problem(client: AsyncClient, sign_up: SignUp
     assert any(e["field"] == "price" for e in response.json()["errors"])
 
 
-async def test_posting_needs_an_owner_or_agent_account(
+async def test_posting_needs_sign_in_and_keeps_description(
     client: AsyncClient, sign_up: SignUp
 ) -> None:
     assert (await client.post("/api/v1/listings", json=NEW_LISTING)).status_code == 401
     buyer = await sign_up("buyer@example.com", role="buyer")
-    response = await client.post("/api/v1/listings", json=NEW_LISTING, headers=bearer(buyer))
-    assert response.status_code == 403
+    body = {**NEW_LISTING, "description": "Bright, near the metro.", "reference": " 7101234567 "}
+    response = await client.post("/api/v1/listings", json=body, headers=bearer(buyer))
+    assert response.status_code == 201
+    created = response.json()
+    assert (created["description"], created["reference"]) == (
+        "Bright, near the metro.",
+        "7101234567",
+    )
+
+
+async def test_poster_and_admin_see_drafts_and_queue(client: AsyncClient, sign_up: SignUp) -> None:
+    owner = await sign_up("owner@example.com", role="owner")
+    stranger = await sign_up("stranger@example.com", role="buyer")
+    admin = await sign_up("admin@example.com", role="buyer", admin=True)
+    created = (
+        await client.post("/api/v1/listings", json=NEW_LISTING, headers=bearer(owner))
+    ).json()
+    url = f"/api/v1/listings/{created['id']}"
+
+    assert (await client.get(url, headers=bearer(owner))).status_code == 200
+    assert (await client.get(url, headers=bearer(stranger))).status_code == 404
+    assert (await client.get(url, headers={"Authorization": "Bearer junk"})).status_code == 404
+
+    mine = (await client.get("/api/v1/listings/mine", headers=bearer(owner))).json()
+    assert [x["id"] for x in mine] == [created["id"]]
+    assert (await client.get("/api/v1/listings/mine")).status_code == 401
+
+    queue_url = "/api/v1/listings/review"
+    assert (await client.get(queue_url, headers=bearer(owner))).status_code == 403
+    assert (await client.get(queue_url, headers=bearer(admin))).json() == []
+    await client.post(f"{url}/status", json={"status": "in_review"}, headers=bearer(owner))
+    queue = (await client.get(queue_url, headers=bearer(admin))).json()
+    assert [x["id"] for x in queue] == [created["id"]]
+    assert (await client.get(url, headers=bearer(admin))).json()["status"] == "in_review"
 
 
 async def test_listing_goes_live_only_after_admin_review(

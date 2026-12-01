@@ -11,12 +11,15 @@ export function ListingCard({
   listing,
   uid,
   footRight,
+  priceLabel,
 }: {
   listing: Listing;
   uid: string;
   footRight?: string;
+  /** Shown instead of the price (the Post Ad preview before a price is typed). */
+  priceLabel?: string;
 }) {
-  const perUnit = formatPerUnit(listing);
+  const perUnit = priceLabel ? "" : formatPerUnit(listing);
   return (
     <Link className="cardlink" href={`/listings/${listing.id}`}>
       <div className="card">
@@ -32,7 +35,7 @@ export function ListingCard({
         </div>
         <div className="bd">
           <div className="pr">
-            <b>{formatPrice(listing)}</b>
+            <b>{priceLabel ?? formatPrice(listing)}</b>
             {perUnit && <span>{perUnit}</span>}
           </div>
           <div className="ti">{listing.title}</div>

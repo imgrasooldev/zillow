@@ -5,6 +5,8 @@ export type Purpose = "sale" | "rent";
 export type PropertyType =
   "apartment" | "villa" | "house" | "plot" | "commercial";
 export type AreaUnit = "sqft" | "sqm" | "marla" | "kanal";
+export type ListingStatus =
+  "draft" | "in_review" | "live" | "rejected" | "expired" | "sold" | "rented";
 
 export interface Listing {
   id: string;
@@ -13,7 +15,7 @@ export interface Listing {
   area_name: string;
   purpose: Purpose;
   property_type: PropertyType;
-  status: string;
+  status: ListingStatus;
   title: string;
   price: { amount: string; currency: string };
   size: {
@@ -27,6 +29,8 @@ export interface Listing {
   bathrooms: number;
   latitude: number | null;
   longitude: number | null;
+  description: string;
+  reference: string | null;
   created_at: string;
   updated_at: string;
 }

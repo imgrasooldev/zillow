@@ -10,7 +10,7 @@ import {
 import type { TokenResponse } from "@/features/auth/types";
 import { COUNTRY_COOKIE, asCountry } from "@/features/country/country";
 
-const PROTECTED = ["/account"];
+const PROTECTED = ["/account", "/sell", "/my-properties", "/admin"];
 const GUEST_ONLY = ["/login", "/register", "/verify", "/forgot"];
 
 const matches = (path: string, list: string[]) =>

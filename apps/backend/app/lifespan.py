@@ -20,7 +20,7 @@ from app.modules.properties.infrastructure.persistence.memory_repository import 
     InMemoryListingRepository,
 )
 from app.modules.properties.infrastructure.seed import demo_listings
-from app.modules.users.public import InMemoryUserRepository
+from app.modules.users.public import InMemoryUserRepository, SqlUserRepository, ensure_admin
 
 
 @asynccontextmanager
@@ -41,6 +41,14 @@ async def lifespan(app: FastAPI) -> AsyncGenerator[None]:
     state.sms_sender = LogSmsSender()
     state.rate_limiter = InMemoryRateLimiter()
 
+    admin: tuple[str, str, str] | None = None
+    if settings.bootstrap_admin_email and settings.bootstrap_admin_password:
+        admin = (
+            settings.bootstrap_admin_email,
+            state.password_hasher.hash(settings.bootstrap_admin_password.get_secret_value()),
+            settings.bootstrap_admin_name,
+        )
+
     if settings.storage == "memory":
         state.memory_listings = InMemoryListingRepository(
             demo_listings() if settings.seed_demo_data else []
@@ -48,11 +56,16 @@ async def lifespan(app: FastAPI) -> AsyncGenerator[None]:
         state.memory_users = InMemoryUserRepository()
         state.memory_sessions = InMemorySessionRepository()
         state.memory_otps = InMemoryOtpRepository()
+        if admin:
+            await ensure_admin(state.memory_users, *admin)
         yield
         return
     engine = create_engine(settings)
     state.engine = engine
     state.session_factory = create_session_factory(engine)
+    if admin:
+        async with state.session_factory() as session, session.begin():
+            await ensure_admin(SqlUserRepository(session), *admin)
     try:
         yield
     finally:

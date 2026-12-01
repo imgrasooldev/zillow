@@ -62,8 +62,16 @@ Last updated: 2026-12-02
   cost sample bank rates se, price history, similar homes, tour box, contact box). Prototype CSS
   `.prop` ke andar scoped (home `.tabs` / search `.crumb` se takrao na ho). Tour booking, contact,
   save/hide abhi "coming soon"; share chalta hai.
+- **Post Ad flow (2026-12-02):** `/sell` (Souk Red 4 steps + live preview) → listing draft banti hai
+  aur foran `in_review`; `/my-properties` (overview + My listings, submit / mark sold) aur `/admin`
+  (Listing verification: approve / reject). Ab koi bhi signed-in user ad laga sakta hai (sirf
+  owner/agent ki pabandi hata di). API: `GET /listings/mine`, `GET /listings/review` (admin),
+  `GET /listings/{id}` poster aur admin ko draft bhi dikhata hai; listing mein `description` aur
+  `reference` (permit / plot no.), migration 0003. Pehla admin: `BASERA_BOOTSTRAP_ADMIN_EMAIL` +
+  `BASERA_BOOTSTRAP_ADMIN_PASSWORD` (startup par banta / promote hota hai). Photo upload, boost
+  plans, leads abhi "coming soon".
 - Baqi: account page ditto nahi; agent licence aur newsletter fields (backend mein nahi).
-  Agla kaam: Post Ad (sell) flow + pehla admin, Redis rate limiter,
+  Agla kaam: photo upload, saved homes / alerts, account page, Redis rate limiter,
   SMS provider, pehla admin banane ki command, agents / agencies aur leads.
 
 ---
