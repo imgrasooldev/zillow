@@ -3,6 +3,15 @@
 Property listing platform for the UAE, Saudi Arabia, Pakistan and the USA: buy, rent, new
 projects, plots, agents and estimates. Listings only, no trading.
 
+## Branches
+
+| Branch | What it holds |
+|---|---|
+| `main` | The real platform: backend, web and mobile (this monorepo) |
+| `design` | Clickable UI/UX prototype (3 designs), live at https://zillow-self.vercel.app |
+
+Project notes and decisions for the team: [`memory.md`](memory.md).
+
 ## Repository
 
 ```
