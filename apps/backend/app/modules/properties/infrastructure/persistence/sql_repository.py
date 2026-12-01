@@ -35,6 +35,7 @@ def to_entity(row: ListingModel) -> Listing:
         bathrooms=row.bathrooms,
         latitude=row.latitude,
         longitude=row.longitude,
+        owner_id=row.owner_id,
         created_at=row.created_at,
         updated_at=row.updated_at,
     )
@@ -58,6 +59,7 @@ def to_row(listing: Listing) -> ListingModel:
         bathrooms=listing.bathrooms,
         latitude=listing.latitude,
         longitude=listing.longitude,
+        owner_id=listing.owner_id,
         created_at=listing.created_at,
         updated_at=listing.updated_at,
     )

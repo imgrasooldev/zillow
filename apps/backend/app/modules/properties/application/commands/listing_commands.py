@@ -39,6 +39,7 @@ class CreateListingCommand:
     bathrooms: int = 0
     latitude: float | None = None
     longitude: float | None = None
+    owner_id: uuid.UUID | None = None
 
 
 class CreateListing:
@@ -61,6 +62,7 @@ class CreateListing:
             bathrooms=command.bathrooms,
             latitude=command.latitude,
             longitude=command.longitude,
+            owner_id=command.owner_id,
         )
         await self.repository.add(listing)
         return listing
@@ -72,10 +74,18 @@ class ChangeListingStatus:
     def __init__(self, repository: ListingRepository) -> None:
         self.repository = repository
 
-    async def __call__(self, listing_id: uuid.UUID, new_status: ListingStatus) -> Listing:
+    async def __call__(
+        self,
+        listing_id: uuid.UUID,
+        new_status: ListingStatus,
+        *,
+        actor_id: uuid.UUID,
+        is_admin: bool,
+    ) -> Listing:
         listing = await self.repository.get(listing_id)
         if listing is None:
             raise ListingNotFoundError(f"No listing with id {listing_id}.")
+        listing.ensure_can_change_status(new_status, actor_id=actor_id, is_admin=is_admin)
         listing.change_status(new_status)
         await self.repository.save(listing)
         return listing

@@ -4,8 +4,9 @@ import uuid
 from decimal import Decimal
 from typing import Annotated
 
-from fastapi import APIRouter, Query, status
+from fastapi import APIRouter, Depends, Query, status
 
+from app.modules.authentication.public import CurrentUser, require_roles
 from app.modules.properties.application.commands.listing_commands import (
     ChangeListingStatus,
     CreateListing,
@@ -21,6 +22,7 @@ from app.modules.properties.presentation.api.v1.schemas import (
     ListingResponse,
 )
 from app.modules.properties.presentation.dependencies import RepositoryDep, SettingsDep
+from app.modules.users.public import Role, User
 
 router = APIRouter(prefix="/listings", tags=["Listings"])
 
@@ -59,22 +61,31 @@ async def get_listing(listing_id: uuid.UUID, repository: RepositoryDep) -> Listi
     return ListingResponse.from_entity(await GetListing(repository)(listing_id))
 
 
+PosterDep = Annotated[User, Depends(require_roles(Role.Owner, Role.Agent, Role.Admin))]
+
+
 @router.post(
     "",
     response_model=ListingResponse,
     status_code=status.HTTP_201_CREATED,
-    summary="Create a draft listing",
+    summary="Create a draft listing (owners, agents and admins)",
 )
-async def create_listing(body: CreateListingRequest, repository: RepositoryDep) -> ListingResponse:
-    command = CreateListingCommand(**body.model_dump())
+async def create_listing(
+    body: CreateListingRequest, repository: RepositoryDep, poster: PosterDep
+) -> ListingResponse:
+    command = CreateListingCommand(**body.model_dump(), owner_id=poster.id)
     return ListingResponse.from_entity(await CreateListing(repository)(command))
 
 
 @router.post(
-    "/{listing_id}/status", response_model=ListingResponse, summary="Move a listing to a new status"
+    "/{listing_id}/status",
+    response_model=ListingResponse,
+    summary="Move a listing to a new status (poster; approve or reject: admin)",
 )
 async def change_status(
-    listing_id: uuid.UUID, body: ChangeStatusRequest, repository: RepositoryDep
+    listing_id: uuid.UUID, body: ChangeStatusRequest, repository: RepositoryDep, user: CurrentUser
 ) -> ListingResponse:
-    listing = await ChangeListingStatus(repository)(listing_id, body.status)
+    listing = await ChangeListingStatus(repository)(
+        listing_id, body.status, actor_id=user.id, is_admin=user.has_any_role(Role.Admin)
+    )
     return ListingResponse.from_entity(listing)

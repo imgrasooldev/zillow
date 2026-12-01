@@ -8,7 +8,7 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
-from app.core.exceptions.errors import AppError
+from app.core.exceptions.errors import AppError, AuthenticationError, RateLimitedError
 
 logger = logging.getLogger(__name__)
 
@@ -34,7 +34,12 @@ def problem(
 
 async def app_error_handler(request: Request, exc: Exception) -> JSONResponse:
     assert isinstance(exc, AppError)
-    return problem(request, exc.status_code, exc.error_type, exc.title, exc.detail, **exc.extra)
+    response = problem(request, exc.status_code, exc.error_type, exc.title, exc.detail, **exc.extra)
+    if isinstance(exc, RateLimitedError):
+        response.headers["Retry-After"] = str(exc.retry_after)
+    if isinstance(exc, AuthenticationError):
+        response.headers["WWW-Authenticate"] = 'Bearer realm="basera"'
+    return response
 
 
 async def validation_error_handler(request: Request, exc: Exception) -> JSONResponse:

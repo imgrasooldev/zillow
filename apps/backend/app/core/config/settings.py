@@ -1,10 +1,12 @@
 """Typed application settings, read from environment variables prefixed with BASERA_."""
 
+import os
+import secrets
 from enum import StrEnum
 from functools import lru_cache
 from typing import Literal
 
-from pydantic import Field
+from pydantic import Field, SecretStr, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -37,6 +39,25 @@ class Settings(BaseSettings):
     cors_origins: list[str] = Field(default_factory=lambda: ["http://localhost:3000"])
     request_timeout_seconds: float = Field(default=15.0, gt=0)
     max_page_size: int = Field(default=50, ge=1, le=200)
+
+    jwt_secret: SecretStr = Field(default_factory=lambda: SecretStr(secrets.token_urlsafe(48)))
+    """Must be set in staging and production. A random dev value changes on every restart."""
+    jwt_issuer: str = "basera"
+    access_token_minutes: int = Field(default=15, ge=1, le=60)
+    refresh_token_days: int = Field(default=30, ge=1, le=90)
+    otp_minutes: int = Field(default=5, ge=1, le=15)
+    otp_max_attempts: int = Field(default=5, ge=1, le=10)
+    expose_otp_in_response: bool = False
+    """Development only: return the OTP in the API response instead of sending an SMS."""
+
+    @model_validator(mode="after")
+    def _require_real_secrets(self) -> "Settings":
+        if self.environment in {Environment.Staging, Environment.Production}:
+            if "BASERA_JWT_SECRET" not in os.environ or len(self.jwt_secret) < 32:
+                raise ValueError("BASERA_JWT_SECRET (32+ chars) is required outside development")
+            if self.expose_otp_in_response:
+                raise ValueError("expose_otp_in_response is not allowed outside development")
+        return self
 
     @property
     def is_production(self) -> bool:

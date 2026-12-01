@@ -5,6 +5,7 @@ from dataclasses import dataclass, field
 from datetime import UTC, datetime
 from enum import StrEnum
 
+from app.core.exceptions.errors import PermissionDeniedError
 from app.modules.properties.domain.exceptions import InvalidStatusTransitionError
 from app.modules.properties.domain.value_objects.area import Area
 from app.shared.value_objects.money import Money
@@ -53,6 +54,9 @@ ALLOWED_TRANSITIONS: dict[ListingStatus, frozenset[ListingStatus]] = {
 }
 
 
+MODERATOR_ONLY = frozenset({ListingStatus.Live, ListingStatus.Rejected})
+
+
 @dataclass(frozen=True, slots=True)
 class ListingStatusChanged:
     """Domain event, published through the outbox once the change is saved."""
@@ -81,6 +85,8 @@ class Listing:
     bathrooms: int = 0
     latitude: float | None = None
     longitude: float | None = None
+    owner_id: uuid.UUID | None = None
+    """The user who posted it (owner or agent). None only for imported or demo data."""
     id: uuid.UUID = field(default_factory=uuid.uuid4)
     status: ListingStatus = ListingStatus.Draft
     created_at: datetime = field(default_factory=_now)
@@ -92,6 +98,15 @@ class Listing:
             raise ValueError("Bedrooms and bathrooms cannot be negative")
         if self.property_type is PropertyType.Plot and (self.bedrooms or self.bathrooms):
             raise ValueError("A plot cannot have bedrooms or bathrooms")
+
+    def ensure_can_change_status(
+        self, new_status: ListingStatus, *, actor_id: uuid.UUID, is_admin: bool
+    ) -> None:
+        """Only admins approve or reject. Everything else: the poster or an admin."""
+        if new_status in MODERATOR_ONLY and not is_admin:
+            raise PermissionDeniedError("Only the Basera team can approve or reject listings.")
+        if not is_admin and self.owner_id != actor_id:
+            raise PermissionDeniedError("You can only change your own listings.")
 
     def change_status(self, new_status: ListingStatus) -> None:
         """Move to a new status if the lifecycle allows it, and record a domain event."""

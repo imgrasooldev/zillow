@@ -1,8 +1,11 @@
 """API tests for health and listings (in-memory storage with demo data)."""
 
 import uuid
+from typing import Any
 
 from httpx import AsyncClient
+
+from tests.conftest import SignUp, bearer
 
 NEW_LISTING = {
     "country": "ae",
@@ -66,25 +69,48 @@ async def test_unknown_listing_is_problem_json(client: AsyncClient) -> None:
     assert response.json()["title"] == "Listing not found"
 
 
-async def test_invalid_input_is_422_problem(client: AsyncClient) -> None:
-    response = await client.post("/api/v1/listings", json={**NEW_LISTING, "price": "-5"})
+async def test_invalid_input_is_422_problem(client: AsyncClient, sign_up: SignUp) -> None:
+    owner = await sign_up()
+    response = await client.post(
+        "/api/v1/listings", json={**NEW_LISTING, "price": "-5"}, headers=bearer(owner)
+    )
     assert response.status_code == 422
     assert any(e["field"] == "price" for e in response.json()["errors"])
 
 
-async def test_new_listing_goes_live_only_after_review(client: AsyncClient) -> None:
-    created = await client.post("/api/v1/listings", json=NEW_LISTING)
+async def test_posting_needs_an_owner_or_agent_account(
+    client: AsyncClient, sign_up: SignUp
+) -> None:
+    assert (await client.post("/api/v1/listings", json=NEW_LISTING)).status_code == 401
+    buyer = await sign_up("buyer@example.com", role="buyer")
+    response = await client.post("/api/v1/listings", json=NEW_LISTING, headers=bearer(buyer))
+    assert response.status_code == 403
+
+
+async def test_listing_goes_live_only_after_admin_review(
+    client: AsyncClient, sign_up: SignUp
+) -> None:
+    owner = await sign_up("owner@example.com", role="owner")
+    other = await sign_up("other@example.com", role="agent")
+    admin = await sign_up("admin@example.com", role="buyer", admin=True)
+
+    created = await client.post("/api/v1/listings", json=NEW_LISTING, headers=bearer(owner))
     assert created.status_code == 201
     listing = created.json()
-    assert listing["status"] == "draft"
-    assert listing["price"]["currency"] == "AED"
+    assert (listing["status"], listing["price"]["currency"]) == ("draft", "AED")
     url = f"/api/v1/listings/{listing['id']}"
     assert (await client.get(url)).status_code == 404
 
-    blocked = await client.post(f"{url}/status", json={"status": "live"})
-    assert blocked.status_code == 409
+    async def move(tokens: dict[str, Any], status: str) -> int:
+        response = await client.post(
+            f"{url}/status", json={"status": status}, headers=bearer(tokens)
+        )
+        return response.status_code
 
-    for step in ("in_review", "live"):
-        moved = await client.post(f"{url}/status", json={"status": step})
-        assert moved.json()["status"] == step
+    assert await move(other, "in_review") == 403  # not their listing
+    assert await move(owner, "live") == 403  # only the Basera team approves
+    assert await move(owner, "in_review") == 200
+    assert await move(admin, "live") == 200
     assert (await client.get(url)).json()["title"] == NEW_LISTING["title"]
+    assert await move(owner, "sold") == 200
+    assert await move(admin, "in_review") == 409  # sold is final

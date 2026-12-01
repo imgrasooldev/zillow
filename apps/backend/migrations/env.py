@@ -8,7 +8,9 @@ from sqlalchemy.ext.asyncio import create_async_engine
 
 from app.core.config.settings import get_settings
 from app.infrastructure.database.session import Base
-from app.modules.properties.infrastructure.persistence import models as _listing_models  # noqa: F401
+from app.modules.authentication.infrastructure.persistence import models as _auth  # noqa: F401
+from app.modules.properties.infrastructure.persistence import models as _listings  # noqa: F401
+from app.modules.users.infrastructure.persistence import models as _users  # noqa: F401
 
 target_metadata = Base.metadata
 

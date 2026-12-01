@@ -13,6 +13,8 @@ dependencies = [
     "asyncpg>=0.30",
     "alembic>=1.14",
     "redis>=5.2",
+    "argon2-cffi>=23.1",
+    "pyjwt>=2.10",
 ]
 
 [dependency-groups]
@@ -42,6 +44,7 @@ ignore = ["S101"]
 
 [tool.ruff.lint.per-file-ignores]
 "migrations/**" = ["N999"]
+"tests/**" = ["S105", "S106"]
 
 [tool.pyright]
 include = ["app", "tests"]
